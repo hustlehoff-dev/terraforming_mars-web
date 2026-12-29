@@ -768,12 +768,19 @@ body:has(#game-end.recap) {
 }
 
 .recap-hero__nav {
+  position: sticky;
+  z-index: 20;
+  top: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 16px;
+  margin: 0 -16px -20px;
   padding: 12px 24px;
-  background: #0007;
+  border-bottom: 1px solid #ffffff1f;
+  background: #120a06e6;
+  backdrop-filter: blur(8px);
+  color: #fff;
   font-size: 0.9rem;
 
   a {
@@ -784,17 +791,6 @@ body:has(#game-end.recap) {
       color: #ffc58f;
     }
   }
-}
-
-.recap-hero__nav {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  margin: 0 -16px -20px;
-  border-bottom: 1px solid #ffffff1f;
-  background: #120a06e6;
-  backdrop-filter: blur(8px);
-  color: #fff;
 }
 
 .recap-navbtn {

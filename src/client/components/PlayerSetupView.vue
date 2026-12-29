@@ -355,24 +355,6 @@ export default defineComponent({
 </script>
 
 <style lang="less">
-// Game setup: a page of its own over a view of Mars, before the first generation.
-.setup-page {
-  --setup-accent: #f07a2a;
-  --setup-gold: #f3c46b;
-  --setup-panel: #120d0bd9;
-  --setup-line: #f07a2a40;
-  --setup-text: #f6ece2;
-  --setup-muted: #c7b3a3;
-
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  max-width: 1500px;
-  margin: 0 auto;
-  padding: 0 16px 32px;
-  color: var(--setup-text);
-}
-
 .setup-hero {
   position: relative;
   display: flex;
@@ -652,8 +634,23 @@ export default defineComponent({
   margin-top: 12px;
 }
 
-// The step-by-step choice (SelectInitialCards) in the colours of this page.
+// Setup page and its step-by-step choice (SelectInitialCards).
 .setup-page {
+  --setup-accent: #f07a2a;
+  --setup-gold: #f3c46b;
+  --setup-panel: #120d0bd9;
+  --setup-line: #f07a2a40;
+  --setup-text: #f6ece2;
+  --setup-muted: #c7b3a3;
+
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+  color: var(--setup-text);
+
   .setup-steps {
     background: linear-gradient(#120d0bf2 70%, transparent);
   }

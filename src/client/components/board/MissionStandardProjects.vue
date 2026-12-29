@@ -185,29 +185,7 @@ const projects = computed(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mission-sp__confirm {
-  position: absolute;
-  z-index: 100;
-  top: 50%;
-  left: 50%;
-  padding: 8px 18px;
-  border: 1px solid #e2c27f;
-  border-radius: 8px;
-  background: linear-gradient(#6a4c18, #33240b);
-  box-shadow: 0 0 16px #e2c27f66, 0 6px 16px #000a;
-  color: #ffe9bd;
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
-  transition: opacity 120ms ease;
-}
-
-.mission-sp-slide-enter-active,
+  .mission-sp-slide-enter-active,
   .mission-sp-slide-leave-active {
     transition: none;
   }

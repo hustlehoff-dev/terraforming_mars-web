@@ -163,7 +163,7 @@ const windowCards = computed(() => effectCards.value
   border: 1px solid #6f8c98;
   border-radius: 6px;
   background: #0b141c;
-  cursor: help;
+  cursor: pointer;
 
   &--usable {
     border-color: #3c9be6;
@@ -219,10 +219,6 @@ const windowCards = computed(() => effectCards.value
   font-weight: 800;
   text-align: center;
   text-transform: uppercase;
-}
-
-.mission-effects__card {
-  cursor: pointer;
 }
 
 // The window with the cards of the effects bar.

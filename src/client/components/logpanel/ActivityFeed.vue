@@ -1413,7 +1413,7 @@ button.activity-feed__entry {
 
   .activity-feed__body {
     display: none;
-    background: #101a23f5;
+    background: none;
 
     &--expanded {
       display: block;
@@ -1436,10 +1436,6 @@ button.activity-feed__entry {
     :deep(.card-container) {
       zoom: 0.68;
     }
-  }
-
-  .activity-feed__body {
-    background: none;
   }
 }
 

@@ -28,6 +28,7 @@
 }
 
 .corporation-selection__option {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
@@ -36,6 +37,7 @@
   border: 1px solid #879ba770;
   border-radius: 7px;
   background: linear-gradient(155deg, #24323bec, #10171bed);
+  cursor: pointer;
 
   h2 {
     margin: 0 0 10px;
@@ -47,18 +49,9 @@
   .card-container {
     max-width: 100%;
     margin-inline: 0;
+    // Let the label handle clicks on the entire card.
+    pointer-events: none;
   }
-}
-
-.corporation-selection__option--selected {
-  border-color: #91f9f1;
-  box-shadow: 0 0 0 1px #91f9f1, 0 0 18px #65e5dc55;
-}
-
-// The whole card is clicked to choose; the radio only keeps the choice for keyboards and readers.
-.corporation-selection__option {
-  position: relative;
-  cursor: pointer;
 
   &:hover {
     border-color: #f3c46b;
@@ -68,11 +61,11 @@
     outline: 2px solid #f3c46b;
     outline-offset: 2px;
   }
+}
 
-  // Clicks reach the label, not the parts of the card.
-  .card-container {
-    pointer-events: none;
-  }
+.corporation-selection__option--selected {
+  border-color: #91f9f1;
+  box-shadow: 0 0 0 1px #91f9f1, 0 0 18px #65e5dc55;
 }
 
 .corporation-selection__option--disabled {

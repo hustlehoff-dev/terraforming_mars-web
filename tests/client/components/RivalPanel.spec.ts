@@ -19,7 +19,7 @@ describe('RivalPanel', () => {
     ];
     const wrapper = mount(RivalPanel, {
       ...globalConfig,
-      props: {players: [ownPlayer], playerColor: 'red'},
+      props: {players: [ownPlayer], playerColor: 'red', playerId: 'p1'},
     });
 
     expect(wrapper.find('aside').exists()).to.be.false;
@@ -52,6 +52,7 @@ describe('RivalPanel', () => {
       global: {...globalConfig.global, stubs: {Card: true}},
       props: {
         playerColor: 'red',
+        playerId: 'p1',
         players: [
           ownPlayer,
           fakePublicPlayerModel({color: 'green', tableau: [{name: CardName.ANTS}], selfReplicatingRobotsCards: [{name: CardName.ECOLINE}]}),
