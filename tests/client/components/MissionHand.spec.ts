@@ -33,6 +33,9 @@ describe('MissionHand', () => {
     expect(original.props('card')).deep.eq(card);
     expect(original.props('art')).is.true;
     expect(hit.attributes('aria-label')).eq('Ants · Playable now');
+    // The hand closes raised cards that have scrolled outside the visible strip.
+    wrapper.get('.mission-hand__strip').element.getBoundingClientRect = () => new DOMRect(0, 280, 400, 140);
+    hit.element.getBoundingClientRect = () => new DOMRect(30, 280, 90, 140);
     await hit.trigger('pointerenter', {pointerType: 'mouse'});
     expect(wrapper.get('.mission-hand__face--raised').getComponent(Card).element).eq(original.element);
     await hit.trigger('pointerleave');

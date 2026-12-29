@@ -40,10 +40,11 @@ describe('GameLoader', () => {
   let database: TestDatabase;
   let game: Game;
   let clock: FakeClock;
+  const cacheConfig = {sleepMillis: 0, evictMillis: 100, idleMillis: 1000, sweep: 'manual'} as const;
 
   beforeEach(() => {
     clock = new FakeClock();
-    instance = GameLoader.newTestInstance({sleepMillis: 0, evictMillis: 100, idleMillis: 1000, sweep: 'manual'}, clock);
+    instance = GameLoader.newTestInstance(cacheConfig, clock);
     setTestGameLoader(instance);
     database = new TestDatabase();
     setTestDatabase(database);
@@ -135,17 +136,21 @@ describe('GameLoader', () => {
   });
 
   it('reloads a cached game when the database has a newer save from another server', async () => {
+    const shared = GameLoader.newTestInstance(cacheConfig, clock, true);
+    await shared.add(game);
     await instance.add(game);
     // This server saved once (save 0, so its next save is 1); another server then saved 1 and 2.
     game.lastSaveId = 1;
     const newer = Game.deserialize(game.serialize());
     newer.generation = game.generation + 3;
+    newer.lastSaveId = 2;
     database.games.set(game.id, [game.serialize(), game.serialize(), newer.serialize()]);
-    const loaded = await instance.getGame(game.id);
+    expect(await instance.getGame(game.id)).eq(game);
+    const loaded = await shared.getGame(game.id);
     expect(loaded?.generation).eq(newer.generation);
 
     // Its own latest save is not newer, so the resident game is kept.
-    expect(await instance.getGame(game.id)).eq(loaded);
+    expect(await shared.getGame(game.id)).eq(loaded);
   });
 
   it('loads values when no game ids', async () => {

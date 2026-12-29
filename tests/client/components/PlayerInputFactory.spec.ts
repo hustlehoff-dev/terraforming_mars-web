@@ -33,9 +33,12 @@ describe('PlayerInputFactory', () => {
     });
   });
 
-  it('SelectAmount', async () => {
+  it('SelectCard', async () => {
     runTest({
       type: 'card',
+      cards: [{name: CardName.ANTS}],
+      min: 1,
+      max: 1,
     });
   });
 
@@ -71,8 +74,8 @@ describe('PlayerInputFactory', () => {
     runTest({
       type: 'initialCards',
       options: [
-        {type: 'card', title: SELECT_CORPORATION_TITLE} as SelectCardModel,
-        {type: 'card', title: SELECT_PROJECTS_TITLE} as SelectCardModel,
+        asComplete<SelectCardModel>({type: 'card', title: SELECT_CORPORATION_TITLE, cards: [{name: CardName.ECOLINE}], min: 1, max: 1}),
+        asComplete<SelectCardModel>({type: 'card', title: SELECT_PROJECTS_TITLE, cards: [{name: CardName.ANTS}], min: 0, max: 1}),
       ],
     });
   });
@@ -211,6 +214,7 @@ function runTest(playerInput: Partial<PlayerInputModel>) {
     steel: 0,
     titanium: 0,
     tableau: [],
+    actionsThisGeneration: [],
   };
 
   const playerView: RecursivePartial<PlayerViewModel> = {

@@ -155,7 +155,7 @@ function selectEcoline(component: VueWrapper<InstanceType<typeof SelectInitialCa
 }
 
 function getButton(component: VueWrapper<InstanceType<typeof SelectInitialCards>>) {
-  return component.findAllComponents({name: 'AppButton'})[0];
+  return component.get('.setup-summary__buttons .btn-submit');
 }
 
 function getConfirmDialog(component: VueWrapper<InstanceType<typeof SelectInitialCards>>): InstanceType<typeof ConfirmDialog> {

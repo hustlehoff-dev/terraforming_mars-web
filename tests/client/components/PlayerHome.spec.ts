@@ -1,6 +1,6 @@
 import {shallowMount} from '@vue/test-utils';
 import {expect} from 'chai';
-import {globalConfig} from './getLocalVue';
+import {globalConfig as testConfig} from './getLocalVue';
 import PlayerHome from '@/client/components/PlayerHome.vue';
 import CardSortButtons from '@/client/components/CardSortButtons.vue';
 import SortableCards from '@/client/components/SortableCards.vue';
@@ -13,6 +13,11 @@ import {getGlobalParameterMaximums} from '@/common/boards/GlobalParameterMaximum
 import {DEFAULT_EXPANSIONS} from '@/common/cards/GameModule';
 import {Phase} from '@/common/Phase';
 import RivalPanel from '@/client/components/overview/RivalPanel.vue';
+import MissionTurnButton from '@/client/components/board/MissionTurnButton.vue';
+
+const globalConfig = {
+  global: {...testConfig.global, stubs: {PlayerInputFactory: true}},
+};
 
 describe('PlayerHome', () => {
   useFakeLocalStorage();
@@ -21,15 +26,17 @@ describe('PlayerHome', () => {
     const thisPlayer = fakePublicPlayerModel({color: 'red', isActive: true, tableau: [{name: CardName.ECOLINE}]});
     const rival = fakePublicPlayerModel({color: 'green', isActive: false});
     const game = fakeGameModel({phase: Phase.ACTION, passedPlayers: []});
-    const playerView = fakePlayerViewModel({thisPlayer, players: [thisPlayer, rival], game});
+    const playerView = fakePlayerViewModel({thisPlayer, players: [thisPlayer, rival], game,
+      waitingFor: {type: 'option', title: 'Pass', buttonLabel: 'Pass'}});
     const wrapper = shallowMount(PlayerHome, {...globalConfig, props: {playerView}});
-    expect(wrapper.get('.mission-status__your-turn').text()).to.equal('Your turn');
+    expect(wrapper.getComponent(MissionTurnButton).props('active')).to.be.true;
+    expect(wrapper.getComponent(RivalPanel).props('activeColor')).to.equal('red');
 
     const nextSelf = {...thisPlayer, isActive: false};
     const nextRival = {...rival, isActive: true};
-    const nextView = {...playerView, thisPlayer: nextSelf, players: [nextSelf, nextRival]};
+    const nextView = {...playerView, thisPlayer: nextSelf, players: [nextSelf, nextRival], waitingFor: undefined};
     await wrapper.setProps({playerView: nextView});
-    expect(wrapper.find('.mission-status__your-turn').exists()).to.be.false;
+    expect(wrapper.getComponent(MissionTurnButton).props('active')).to.be.false;
     expect(wrapper.getComponent(RivalPanel).props('activeColor')).to.equal('green');
 
     await wrapper.setProps({playerView: {...nextView, game: {...game, phase: Phase.RESEARCH}}});
@@ -50,10 +57,9 @@ describe('PlayerHome', () => {
       oceans: max.oceans - 1,
       moon: {spaces: [], habitatRate: 8, miningRate: 5, logisticRate: 2},
     });
-    const wrapper = shallowMount(PlayerHome, {
-      ...globalConfig,
-      props: {playerView: fakePlayerViewModel({game})},
-    });
+    const thisPlayer = fakePublicPlayerModel({tableau: [{name: CardName.ECOLINE}]});
+    const playerView = fakePlayerViewModel({game, thisPlayer, players: [thisPlayer]});
+    const wrapper = shallowMount(PlayerHome, {...globalConfig, props: {playerView}});
     const temperature = wrapper.get('.mission-status__metric--temperature');
     expect(temperature.text()).to.include(`${max.temperature}°C`);
     expect(temperature.find('.mission-status__check').exists()).to.be.true;
@@ -62,7 +68,7 @@ describe('PlayerHome', () => {
     expect(wrapper.get('.mission-status__metric--mining').text()).to.include('5/ 8');
     expect(wrapper.find('.mission-status__complete').exists()).to.be.false;
 
-    await wrapper.setProps({playerView: fakePlayerViewModel({game: {...game, isTerraformed: true}})});
+    await wrapper.setProps({playerView: {...playerView, game: {...game, isTerraformed: true}}});
     expect(wrapper.get('.mission-status__complete').text()).to.eq('Terraforming complete');
   });
 

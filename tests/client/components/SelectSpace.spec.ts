@@ -41,7 +41,7 @@ describe('SelectSpace', () => {
     document.body.appendChild(board);
 
     const wrapper = shallowMount(SelectSpace, {
-      global: {...globalConfig.global, provide: {[mapPlacementKey]: {input, register: (selection: SelectSpaceModel) => {
+      global: {...globalConfig.global, stubs: {Teleport: true, ConfirmDialog: false}, provide: {[mapPlacementKey]: {input, register: (selection: SelectSpaceModel) => {
         input.value = selection;
         return () => {
           input.value = undefined;

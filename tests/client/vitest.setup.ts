@@ -9,3 +9,10 @@ import {disableAutoUnmount, enableAutoUnmount} from '@vue/test-utils';
 // the reset.
 disableAutoUnmount();
 enableAutoUnmount(afterEach);
+
+// jsdom has no layout engine. Grid directives still compute their initial layout on mount.
+window.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

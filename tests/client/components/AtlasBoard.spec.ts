@@ -14,7 +14,7 @@ describe('AtlasBoard', () => {
   it('shows the inspected sector and updates its placement prompt when the active choice changes', async () => {
     const input = shallowRef<SelectSpaceModel>();
     const wrapper = shallowMount(AtlasBoard, {
-      global: {...globalConfig.global, provide: {[mapPlacementKey]: {input}}, stubs: {Teleport: true, MarsSurface: false}},
+      global: {...globalConfig.global, provide: {[mapPlacementKey]: {input}}, stubs: {Teleport: true, MarsSurface: false, MissionPlacementBanner: false}},
       props: {
         game: fakeGameModel({spaces: [{id: '04', a9: 'A2', spaceType: SpaceType.OCEAN, bonus: [SpaceBonus.STEEL, SpaceBonus.STEEL]}]}),
         tileView: 'show',
@@ -28,12 +28,12 @@ describe('AtlasBoard', () => {
 
     expect(wrapper.find('.atlas-tooltip__sector').text()).to.include('A2');
     expect(wrapper.find('.atlas-tooltip__bonuses').text()).to.include('+2 Steel');
-    expect(wrapper.find('.atlas-inspector__action--ready').text()).to.include('Select space for ocean tile');
+    expect(wrapper.find('.mission-placement--ready').text()).to.include('Select space for ocean tile');
 
     input.value = undefined;
     await nextTick();
 
-    expect(wrapper.find('.atlas-inspector__action').exists()).to.be.false;
+    expect(wrapper.find('.mission-placement').exists()).to.be.false;
     wrapper.unmount();
   });
 

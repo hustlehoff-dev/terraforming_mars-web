@@ -261,7 +261,8 @@ describe('Stock', () => {
   });
 
   it('addResource logs error when deducting too much', () => {
-    const [/* game */, player] = testGame(1);
+    const [game, player] = testGame(1);
+    const logAge = game.gameLog.length;
 
     player.megaCredits = 10;
     const warn = console.warn;
@@ -278,7 +279,7 @@ describe('Stock', () => {
       {
         'gameId': 'game-id',
         'lastSaveId': 0,
-        'logAge': 7,
+        'logAge': logAge,
         'currentPlayer': 'p-player1-id',
         'metadata': {
           'player': {

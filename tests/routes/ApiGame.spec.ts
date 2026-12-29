@@ -61,7 +61,11 @@ describe('ApiGame', () => {
           'aresExtremeVariant': false,
           'bannedCards': [],
           'boardName': 'tharsis',
+          'buyTimeLimit': 0,
+          'draftTimeLimit': 0,
           'draftVariant': false,
+          'dualCorporations': false,
+          'turnTimeLimit': 0,
           'expansions': {
             'ares': false,
             'ceo': false,

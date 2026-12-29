@@ -30,6 +30,7 @@ describe('WaitingFor', () => {
       global: {
         ...globalConfig.global,
         stubs: {
+          'Teleport': true,
           'PlayerInputFactory': {template: '<div class="stub-pif"></div>'},
         },
       },

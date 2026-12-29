@@ -906,13 +906,22 @@ describe('Game', () => {
     game.syndicatePirateRaider = undefined;
     game.moonData = undefined;
     game.pathfindersData = undefined;
+    game.beginActivityAction(player);
     const serialized = game.serialize();
     assertIsJSON(serialized);
     const serializedKeys = Object.keys(serialized);
 
-    const unserializedFieldsInGame: Array<keyof Game> = [
+    // draftRemainingMs is a private, in-memory timer used while the draft is paused.
+    const unserializedFieldsInGame: Array<keyof Game | 'draftRemainingMs'> = [
       'createdTime',
       'discardedColonies',
+      'draftDeadline',
+      'draftExpire',
+      'draftRemainingMs',
+      'draftTimeout',
+      'placementUndo',
+      'saveConflict',
+      'undoTurnRequest',
       'inDoubleDown',
       'inputsThisRound',
       'inTurmoil',
@@ -931,6 +940,7 @@ describe('Game', () => {
     const serializedValuesNotInGame: Array<keyof SerializedGame> = [
       'seed',
       'currentSeed',
+      'chat',
       'createdTimeMs'];
 
     const gameKeys = Object.keys(game);

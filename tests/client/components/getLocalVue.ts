@@ -1,3 +1,4 @@
+import {ref} from 'vue';
 import i18nPlugin from '@/client/plugins/i18n.plugin';
 
 /*
@@ -14,6 +15,7 @@ function failOnVueWarning(msg: string, _instance: unknown, trace: string): never
 export const globalConfig = {
   global: {
     plugins: [i18nPlugin],
+    provide: {missionCards: ref(false), cardDialog: ref(false)},
     directives: {
       'trim-whitespace': {},
     },

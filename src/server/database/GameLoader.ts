@@ -91,7 +91,7 @@ export class GameLoader implements IGameLoader {
   private readonly clock: Clock;
   private purgedGames: Array<GameId>;
 
-  private constructor(config: CacheConfig, clock: Clock) {
+  private constructor(config: CacheConfig, clock: Clock, private readonly sharedDatabase = multiInstance) {
     this.config = config;
     this.clock = clock;
     this.cache = new Cache(config, clock);
@@ -112,8 +112,8 @@ export class GameLoader implements IGameLoader {
     return GameLoader.instance;
   }
 
-  public static newTestInstance(config: CacheConfig, clock: Clock): GameLoader {
-    return new GameLoader(config, clock);
+  public static newTestInstance(config: CacheConfig, clock: Clock, sharedDatabase = false): GameLoader {
+    return new GameLoader(config, clock, sharedDatabase);
   }
 
   public static getLoadedGameCount(): {trimmed: number, untrimmed: number} {
@@ -191,7 +191,7 @@ export class GameLoader implements IGameLoader {
 
     // 1. Check the cache as long as forceLoad isn't true, and the database has nothing newer.
     const cached = d.games.get(gameId);
-    if (multiInstance && forceLoad === false && cached !== undefined && await this.hasNewerSave(cached)) {
+    if (this.sharedDatabase && forceLoad === false && cached !== undefined && await this.hasNewerSave(cached)) {
       console.log(`GameLoader: ${gameId} has a newer save in the database, reloading`);
       forceLoad = true;
     }
@@ -321,7 +321,7 @@ export class GameLoader implements IGameLoader {
     const previous = this.pendingSaves.get(game.id) ?? Promise.resolve();
     // On shared deployments, finish this game's previous write before capturing its next
     // snapshot and save ID (restoring a turn can trigger more than one save).
-    const save = multiInstance ? previous.then(() => Database.getInstance().saveGame(game)) : Database.getInstance().saveGame(game);
+    const save = this.sharedDatabase ? previous.then(() => Database.getInstance().saveGame(game)) : Database.getInstance().saveGame(game);
     const chain = previous.then(() => save).catch(() => {});
     this.pendingSaves.set(game.id, chain);
     void chain.then(async () => {
@@ -342,7 +342,7 @@ export class GameLoader implements IGameLoader {
   private readonly pendingSaves = new Map<IGame['id'], Promise<void>>();
 
   public async waitForSaves(gameId: IGame['id']): Promise<void> {
-    if (multiInstance) {
+    if (this.sharedDatabase) {
       await this.pendingSaves.get(gameId);
     }
   }

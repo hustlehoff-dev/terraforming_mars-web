@@ -5,7 +5,7 @@ import OrOptions from '@/client/components/OrOptions.vue';
 import {PreferencesManager} from '@/client/utils/PreferencesManager';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import PlayerInputFactory from '@/client/components/PlayerInputFactory.vue';
-import {PlayerViewModel} from '@/common/models/PlayerModel';
+import {fakePlayerViewModel} from './testHelpers';
 import {PlayerInputModel, SelectCardModel} from '@/common/models/PlayerInputModel';
 import {asComplete} from './utils/models';
 
@@ -26,7 +26,7 @@ describe('OrOptions', () => {
           id: 'foo',
         },
         players: [],
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -34,6 +34,7 @@ describe('OrOptions', () => {
           options: [asComplete<SelectCardModel>({
             type: 'card',
             title: 'hide this',
+            cards: [],
             showOnlyInLearnerMode: true,
           }), {
             type: 'option',
@@ -72,7 +73,7 @@ describe('OrOptions', () => {
           id: 'foo',
         },
         players: [],
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -80,6 +81,7 @@ describe('OrOptions', () => {
           options: [asComplete<SelectCardModel>({
             type: 'card',
             title: 'hide this',
+            cards: [],
             showOnlyInLearnerMode: true,
           }), {
             type: 'option',
@@ -119,7 +121,7 @@ describe('OrOptions', () => {
         },
       },
       props: {
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -127,6 +129,7 @@ describe('OrOptions', () => {
           options: [asComplete<SelectCardModel>({
             type: 'card',
             title: 'hide this',
+            cards: [],
             showOnlyInLearnerMode: true,
           }), {
             type: 'option',
@@ -158,7 +161,7 @@ describe('OrOptions', () => {
         },
       },
       props: {
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -170,6 +173,7 @@ describe('OrOptions', () => {
           }, asComplete<SelectCardModel>({
             type: 'card',
             title: 'hide this',
+            cards: [],
             showOnlyInLearnerMode: true,
             min: 1,
             max: 1,
@@ -209,7 +213,7 @@ describe('OrOptions', () => {
           id: 'foo',
         },
         players: [],
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -258,7 +262,7 @@ describe('OrOptions', () => {
           id: 'foo',
         },
         players: [],
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -307,7 +311,7 @@ describe('OrOptions', () => {
           id: 'foo',
         },
         players: [],
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: 'foo',
@@ -342,7 +346,7 @@ describe('OrOptions', () => {
       ...globalConfig,
       global: {...globalConfig.global, components: {'PlayerInputFactory': PlayerInputFactory}},
       props: {
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {type: 'or', title: '', buttonLabel: '', options: [{type: 'option', title: 'a', buttonLabel: ''}]},
         onsave: () => {},
       },
@@ -357,7 +361,7 @@ describe('OrOptions', () => {
       ...globalConfig,
       global: {...globalConfig.global, components: {'PlayerInputFactory': PlayerInputFactory}},
       props: {
-        playerView: asComplete<PlayerViewModel>({}),
+        playerView: fakePlayerViewModel(),
         playerinput: {
           type: 'or',
           title: '',
