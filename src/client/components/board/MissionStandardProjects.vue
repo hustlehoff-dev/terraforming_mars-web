@@ -178,6 +178,25 @@ const projects = computed(() => {
   transform: translateY(-16px);
 }
 
+@media (min-width: 761px) {
+  .mission-sp {
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mission-sp__title {
+    max-width: 100%;
+    padding-inline: 12px;
+    font-size: clamp(13px, 1.1vw, 17px);
+  }
+
+  // The title sits between the panels. The wider card tray centres on the viewport.
+  .mission-sp__cards {
+    position: relative;
+    left: calc((var(--hud-toolbar-width) - var(--hud-players-width)) / 2);
+  }
+}
+
 @media (max-width: 760px) {
   .mission-sp__card {
     zoom: 0.55;

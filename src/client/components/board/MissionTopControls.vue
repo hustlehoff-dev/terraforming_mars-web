@@ -20,13 +20,14 @@ const emit = defineEmits<{select: [action: MissionQuickAction]}>();
   position: absolute;
   z-index: 12;
   top: 6px;
-  left: 50%;
+  right: calc(var(--hud-right) + var(--hud-toolbar-width) + 12px);
+  left: calc(var(--hud-right) + var(--hud-players-width) + 12px);
   display: flex;
-  width: min(1100px, 70vw);
+  max-width: 1100px;
+  margin-inline: auto;
   flex-direction: column;
   align-items: center;
   gap: 6px;
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -35,7 +36,6 @@ const emit = defineEmits<{select: [action: MissionQuickAction]}>();
   .mission-top-controls {
     position: static;
     display: contents;
-    transform: none;
   }
 }
 </style>

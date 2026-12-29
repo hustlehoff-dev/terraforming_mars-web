@@ -132,7 +132,8 @@ const ranking = computed(() => props.players
   box-sizing: border-box;
   width: 100%;
   gap: 2px;
-  padding: 5px 22px 4px;
+  padding: 5px 12px 4px;
+  container-type: inline-size;
   border: 1px solid #c9a35d88;
   border-radius: 10px;
   background: #0b131bf0;
@@ -287,6 +288,54 @@ const ranking = computed(() => props.players
     border-color: #fff3c4;
     box-shadow: 0 0 8px #ffd36baa;
   }
+}
+
+// The available lane depends on both side panels. Keep the scores readable
+// first, then spend any extra space on the rail, player names and deltas.
+@container (max-width: 750px) {
+  .tr-track__head { gap: 8px; }
+  .tr-track__title { padding-inline: 5px; font-size: 14px; }
+
+  .tr-track__players {
+    gap: 8px;
+    font-size: 15px;
+
+    li { gap: 4px; }
+  }
+
+  .tr-track__value { font-size: 16px; }
+  .tr-track__gain,
+  .tr-track__gap,
+  .tr-track__tick small { font-size: 12px; }
+
+  .tr-track__rail { height: 18px; }
+
+  .tr-track__marker {
+    min-width: 10px;
+    height: 10px;
+    padding: 0;
+    transform: translateX(calc(-50% + var(--stack, 0) * 11px));
+
+    b { display: none; }
+  }
+}
+
+@container (max-width: 560px) {
+  .tr-track__gap { display: none; }
+}
+
+@container (max-width: 400px) {
+  .tr-track__gain,
+  .tr-track__name { display: none; }
+}
+
+@container (max-width: 295px) {
+  .tr-track__players {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .tr-track__rail { display: none; }
 }
 
 @media (max-width: 760px) {

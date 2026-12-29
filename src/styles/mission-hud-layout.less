@@ -528,10 +528,38 @@ body #player-home.mission-cinematic {
 @media (min-width: 761px) {
   body #player-home.mission-cinematic .mission-play {
     --hud-column-width: 252px;
+    --hud-players-width: min(480px, 36vw);
+    --hud-toolbar-width: 360px;
+
+    // Reserve room for the two board tools plus the sound and settings buttons.
+    .atlas-inspector__tools {
+      max-width: calc(var(--hud-toolbar-width) - 88px);
+
+      button {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    @media (max-width: 1280px) {
+      --hud-toolbar-width: var(--hud-column-width);
+
+      .atlas-inspector__tools button {
+        display: grid;
+        width: 36px;
+        padding: 0;
+        place-items: center;
+      }
+
+      .atlas-inspector__tool-label { display: none; }
+      .atlas-inspector__mobile-icon { display: block; width: 22px; height: 22px; }
+    }
 
     // Wide enough for each resource: icon, amount and production side by side.
     .mission-players {
-      width: min(480px, 36vw);
+      left: var(--hud-right);
+      width: var(--hud-players-width);
       gap: 4px;
     }
 
@@ -548,7 +576,20 @@ body #player-home.mission-cinematic {
     }
 
     .mission-right-column {
+      // Leave space for the dock and camera controls, even with Venus or a turn timer.
+      max-height: calc(100dvh - var(--dock-height) - 136px);
       gap: 10px;
+    }
+
+    .mission-turn {
+      position: relative;
+      inset: auto;
+
+      .mission-turn__menu {
+        position: absolute;
+        bottom: calc(100% + 10px);
+        max-height: min(45dvh, 480px);
+      }
     }
 
     .mission-params {
@@ -556,6 +597,10 @@ body #player-home.mission-cinematic {
       width: 100%;
       gap: 5px;
       padding: 8px 10px 10px;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      overscroll-behavior: contain;
     }
 
     .mission-params__bar {
@@ -583,6 +628,59 @@ body #player-home.mission-cinematic {
       width: 86px;
       height: 86px;
       font-size: 2.5rem;
+    }
+
+    @media (max-height: 1000px) {
+      .mission-params {
+        gap: 3px;
+        padding: 6px 8px;
+      }
+
+      .mission-params__generation strong { font-size: 21px; }
+
+      .mission-params__buttons {
+        gap: 4px;
+        padding-top: 5px;
+
+        button {
+          min-height: 26px;
+          padding: 2px 3px;
+          font-size: 12px;
+        }
+      }
+
+      .mission-turn {
+        grid-template-columns: minmax(0, 1fr) 64px;
+        align-items: center;
+        gap: 4px 12px;
+        padding-right: 6px;
+
+        .mission-turn__button {
+          grid-area: 1 / 2 / span 3 / 3;
+          width: 60px;
+          height: 60px;
+          font-size: 32px;
+        }
+
+        .mission-turn__clock,
+        .mission-turn__count,
+        .mission-turn__caption {
+          display: flex;
+          min-width: 0;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+          padding: 4px;
+          font-size: 13px;
+          letter-spacing: 0;
+          line-height: 1.15;
+          text-align: center;
+        }
+
+        .mission-turn__clock b,
+        .mission-turn__clock-icon { font-size: 16px; }
+        .mission-turn__clock-label { font-size: 11px; }
+      }
     }
   }
 }
