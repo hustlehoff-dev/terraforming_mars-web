@@ -207,8 +207,8 @@ export function validateNewGameConfig(config: NewGameConfig, helpers: Helpers): 
 
   // Check custom corp count
   if (config.customCorporationsList.length > 0) {
-    let required = playerCount * config.startingCorporations;
-    if (REVISED_COUNT_ALGORITHM) {
+    let required = playerCount * (config.dualCorporations ? 2 : config.startingCorporations);
+    if (REVISED_COUNT_ALGORITHM && !config.dualCorporations) {
       if (config.twoCorpsVariant) {
         // Add an additional 4 for the Merger prelude
         // Everyone-Merger needs an additional 4 corps per player

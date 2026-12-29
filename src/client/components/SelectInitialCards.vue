@@ -68,7 +68,7 @@
     <footer class="setup-summary">
       <dl class="setup-summary__facts">
         <div>
-          <dt v-i18n>Corporation</dt>
+          <dt>{{ $t(corporationsToPick === 2 ? 'Corporations' : 'Corporation') }}</dt>
           <dd>{{ corporationsChosen ? selectedCorporations.map((name) => $t(name)).join(' + ') : '—' }}</dd>
         </div>
         <div v-if="hasPrelude">
@@ -85,13 +85,15 @@
         </div>
         <div v-if="corporationsChosen">
           <dt v-i18n>Starting M€:</dt>
-          <dd class="setup-summary__money">{{ getStartingMegacredits() }}<small v-if="hasPrelude"> → {{ getStartingMegacredits() + getAfterPreludes() }} {{ $t('after preludes') }}</small></dd>
+          <dd v-if="titaniumBudget" class="setup-summary__money">{{ titaniumBudget }}</dd>
+          <dd v-else class="setup-summary__money">{{ getStartingMegacredits() }}<small v-if="hasPrelude"> → {{ getStartingMegacredits() + getAfterPreludes() }} {{ $t('after preludes') }}</small></dd>
         </div>
       </dl>
       <div v-if="showsave" class="setup-summary__mobile">
         <div v-if="step === 'projects'" class="setup-summary__mobile-cost" role="status">
           <span>{{ selectedCards.length }} {{ $t('Project cards') }} · {{ selectedCards.length * cardCost }} M€</span>
-          <strong v-if="corporationsChosen">{{ $t('You have') }} {{ getStartingMegacredits() }} M€</strong>
+          <strong v-if="titaniumBudget">{{ titaniumBudget }}</strong>
+          <strong v-else-if="corporationsChosen">{{ $t('You have') }} {{ getStartingMegacredits() }} M€</strong>
         </div>
         <AppButton class="setup-summary__mobile-continue" type="submit" :title="nextStep ? 'Next' : 'Start'"
           :disabled="nextStep ? !currentStepReady : !valid" @click="advanceSetup" />
@@ -113,6 +115,7 @@ import AppButton from '@/client/components/common/AppButton.vue';
 import {getCard, getCardOrThrow} from '@/client/cards/ClientCardManifest';
 import {CardName} from '@/common/cards/CardName';
 import * as constants from '@/common/constants';
+import {startingCorporationBudget} from '@/common/game/startingCorporations';
 import {PlayerInputModel, SelectCardModel, SelectInitialCardsModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import SelectCard from '@/client/components/SelectCard.vue';
@@ -127,7 +130,7 @@ import {ColonyName} from '@/common/colonies/ColonyName';
 import {ColonyModel, simpleColonyModel} from '@/common/models/ColonyModel';
 import * as titles from '@/common/inputs/SelectInitialCards';
 import {sum} from '@/common/utils/utils';
-import {translateText} from '@/client/directives/i18n';
+import {translateText, translateTextWithParams} from '@/client/directives/i18n';
 import {cardLongPress} from '@/client/components/board/cardLongPress';
 import MobileCardControls from '@/client/components/card/MobileCardControls.vue';
 import {mobileCardGrid} from '@/client/components/card/mobileCardLayout';
@@ -300,14 +303,10 @@ export default defineComponent({
       }
     },
     getStartingMegacredits() {
-      if (!this.corporationsChosen) {
+      if (!this.startingBudget) {
         return NaN;
       }
-      // The ?? 0 is only because ClientCard applies to _all_ cards.
-      const total = sum(this.selectedCorporations.map((name) => getCardOrThrow(name).startingMegaCredits ?? 0));
-      // Two corporations: half of their M€.
-      let starting = this.selectedCorporations.length === 2 ? Math.floor(total / 2) : total;
-      starting -= this.selectedCards.length * this.cardCost;
+      let starting = this.startingBudget.megacredits - this.selectedCards.length * this.cardCost;
 
       if (this.selectedCorporations.includes(CardName.SAGITTA_FRONTIER_SERVICES)) {
         // Effect for playing itself.
@@ -396,12 +395,8 @@ export default defineComponent({
     calcuateWarning(): boolean {
       // Start with warning being empty.
       this.warning = undefined;
-      if (this.selectedCorporations.length === 0) {
-        this.warning = 'Select a corporation';
-        return false;
-      }
       if (this.selectedCorporations.length < this.corporationsToPick) {
-        this.warning = 'Select 2 corporations';
+        this.warning = this.corporationsToPick === 2 ? 'Select 2 corporations' : 'Select a corporation';
         return false;
       }
       if (this.selectedCorporations.length > this.corporationsToPick) {
@@ -427,6 +422,11 @@ export default defineComponent({
           this.warning = 'You selected too many CEOs';
           return false;
         }
+      }
+      const budget = this.startingBudget;
+      if (budget && this.selectedCards.length * budget.cardCost > budget.megacredits + budget.titaniumCredit) {
+        this.warning = 'Not enough M€ for the selected project cards';
+        return false;
       }
       if (this.selectedCards.length === 0) {
         this.warning = 'You haven\'t selected any project cards';
@@ -477,12 +477,19 @@ export default defineComponent({
     currentStepReady(): boolean {
       return this.steps.some((item) => item.id === this.step && item.done);
     },
-    /** The card price: with two corporations, the cheaper of the two. */
-    cardCost(): number {
-      if (!this.corporationsChosen) {
-        return constants.CARD_COST;
+    startingBudget() {
+      return this.corporationsChosen ? startingCorporationBudget(this.selectedCorporations.map(getCardOrThrow), this.playerView.thisPlayer?.cardCost) : undefined;
+    },
+    /** With Luna Trade Federation the player chooses how much titanium to spend after setup. */
+    titaniumBudget(): string | undefined {
+      const budget = this.startingBudget;
+      if (budget?.titaniumCredit) {
+        return translateTextWithParams('${0} M€ + up to ${1} M€ in titanium', [String(budget.megacredits), String(budget.titaniumCredit)]);
       }
-      return Math.min(...this.selectedCorporations.map((name) => getCard(name)?.cardCost ?? constants.CARD_COST));
+      return undefined;
+    },
+    cardCost(): number {
+      return this.startingBudget?.cardCost ?? constants.CARD_COST;
     },
     /** 2 in the two-corporations mode, else 1. */
     corporationsToPick(): number {

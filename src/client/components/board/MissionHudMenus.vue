@@ -98,14 +98,14 @@
                 <summary v-i18n>Other actions</summary>
                 <div class="mission-all__tiles">
                   <button v-for="action in resourceActions" :key="action.id" type="button" class="mission-all__tile" :disabled="action.disabled" @click="chooseResource(action)">
-                    <span class="mission-all__effects" aria-hidden="true">
+                    <span v-if="action.effects" class="mission-all__effects" aria-hidden="true">
                       <span v-for="(effect, index) in action.effects ?? []" :key="index"><small v-if="effect.text">{{ effect.text }}</small><img :src="effect.img" alt=""></span>
                     </span>
-                    <span>{{ $t(action.label) }}</span>
+                    <span>{{ $t(action.title ?? action.label) }}</span>
                   </button>
                   <button v-if="awardOption" type="button" class="mission-all__tile" @click="open = 'awards'"><span aria-hidden="true">🏆</span>{{ $t('Fund an award') }}</button>
                   <button v-if="milestoneOption" type="button" class="mission-all__tile" @click="open = 'milestones'"><span aria-hidden="true">🏅</span>{{ $t('Claim a milestone') }}</button>
-                  <button v-for="item in otherOptions" :key="item.index" type="button" class="mission-all__tile" @click="chooseOther(item)">{{ $t(item.title) }}</button>
+                  <button v-for="item in otherOptions" :key="item.index" type="button" class="mission-all__tile" @click="chooseProject(item)">{{ $t(item.title) }}</button>
                 </div>
               </details>
             </template>
@@ -161,13 +161,12 @@ import {CardType} from '@/common/cards/CardType';
 import {Tag} from '@/common/cards/Tag';
 import {Color} from '@/common/Color';
 import {getCard} from '@/client/cards/ClientCardManifest';
-import {PlayerInputModel} from '@/common/models/PlayerInputModel';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
 import {InputResponse} from '@/common/inputs/InputResponse';
 import {translateText} from '@/client/directives/i18n';
 import DecisionHeading from './DecisionHeading.vue';
 import {milestoneAwardChoice} from './DecisionChoice';
-import {actionMenu, MissionQuickAction} from './MissionQuickAction';
+import {actionMenu, MissionQuickAction, titleOf} from './MissionQuickAction';
 
 /*
  * HUD entries for standard projects, awards and milestones. Each opens the centre window used for
@@ -240,10 +239,6 @@ const dialogTitle = computed(() => {
   const title = translateText(titles[open.value]);
   return open.value === 'played' && playedPlayer.value.color !== props.playerView.thisPlayer.color ? `${playedPlayer.value.name} · ${title}` : title;
 });
-
-function titleOf(input: PlayerInputModel): string {
-  return typeof input.title === 'string' ? input.title : input.title.message;
-}
 
 /** The fund-award or claim-milestone sub-menu of the action menu, with its index there. */
 function subMenu(prefix: string) {
@@ -369,9 +364,9 @@ const resourceActions = computed(() => props.actions.filter((action) => action.c
 const otherOptions = computed(() => {
   const used = new Set(props.actions.map((action) => action.index));
   return (menuOptions.value ?? [])
-    .map((option, index) => ({index, title: titleOf(option), type: option.type}))
-    .filter((item) => !used.has(item.index) && !COVERED_TITLES.has(item.title) &&
-      !item.title.startsWith('Fund an award') && !item.title.startsWith('Claim a milestone'));
+    .map((option, index) => ({index, id: 'menu:' + index, label: titleOf(option), title: option.title}))
+    .filter((item) => !used.has(item.index) && !COVERED_TITLES.has(item.label) &&
+      !item.label.startsWith('Fund an award') && !item.label.startsWith('Claim a milestone'));
 });
 function respondOption(index: number) {
   open.value = undefined;
@@ -384,15 +379,6 @@ function chooseResource(action: MissionQuickAction) {
     chooseProject(action);
   }
 }
-function chooseOther(item: {index: number, title: string, type: string}) {
-  if (item.type === 'option') {
-    respondOption(item.index);
-    return;
-  }
-  open.value = undefined;
-  emit('project', {id: 'menu:' + item.index, label: item.title, index: item.index});
-}
-
 function chooseMa(index: number) {
   const sub = maSub.value;
   const item = maItems.value[index];

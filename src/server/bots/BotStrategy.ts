@@ -57,7 +57,9 @@ export class BotStrategy {
   }
 
   private static effect(behavior: Behavior | undefined, card: ICard, player: IPlayer): number {
-    if (!behavior) return 0;
+    if (!behavior) {
+      return 0;
+    }
     const counter = new Counter(player, card);
     const rounds = this.rounds(player);
     let value = 0;
@@ -68,60 +70,123 @@ export class BotStrategy {
       value += stock[resource] * this.resource(resource, player);
       const marginal = resource === 'energy' && player.production.asUnits().energy >= 3 ? 0.75 : this.resource(resource, player);
       value += production[resource] * marginal * rounds * 0.8;
-      if (typeof spend?.[resource] === 'number') value -= spend[resource]! * this.resource(resource, player);
+      const amount = spend?.[resource];
+      if (typeof amount === 'number') {
+        value -= amount * this.resource(resource, player);
+      }
     }
-    if (behavior.tr !== undefined) value += counter.count(behavior.tr) * this.trValue(player);
-    if (behavior.global?.temperature) value += Math.min(Math.max(0, (player.game.max.temperature - player.game.getTemperature()) / 2), Math.max(0, behavior.global.temperature)) * this.trValue(player);
-    if (behavior.global?.oxygen) value += Math.min(player.game.max.oxygen - player.game.getOxygenLevel(), Math.max(0, behavior.global.oxygen)) * this.trValue(player);
-    if (behavior.global?.venus && player.game.getVenusScaleLevel() < player.game.max.venus) value += behavior.global.venus * this.trValue(player);
-    if (behavior.ocean && player.game.canAddOcean()) value += (behavior.ocean.count ?? 1) * (this.trValue(player) + 4);
-    if (behavior.greenery) value += 6 + (player.game.getOxygenLevel() < player.game.max.oxygen ? this.trValue(player) : 0) + 3;
-    if (behavior.city) value += this.bestCity(player) + rounds * 0.5;
-    if (behavior.tile) value += 3;
-    if (behavior.drawCard) value += (typeof behavior.drawCard === 'number' ? behavior.drawCard : 1) * 3;
-    if (behavior.standardResource) value += (typeof behavior.standardResource === 'number' ? behavior.standardResource : behavior.standardResource.count) * 1.8;
-    if (behavior.greeneryDiscount) value += behavior.greeneryDiscount * rounds * 1.5;
+    if (behavior.tr !== undefined) {
+      value += counter.count(behavior.tr) * this.trValue(player);
+    }
+    if (behavior.global?.temperature) {
+      value += Math.min(Math.max(0, (player.game.max.temperature - player.game.getTemperature()) / 2), Math.max(0, behavior.global.temperature)) * this.trValue(player);
+    }
+    if (behavior.global?.oxygen) {
+      value += Math.min(player.game.max.oxygen - player.game.getOxygenLevel(), Math.max(0, behavior.global.oxygen)) * this.trValue(player);
+    }
+    if (behavior.global?.venus && player.game.getVenusScaleLevel() < player.game.max.venus) {
+      value += behavior.global.venus * this.trValue(player);
+    }
+    if (behavior.ocean && player.game.canAddOcean()) {
+      value += (behavior.ocean.count ?? 1) * (this.trValue(player) + 4);
+    }
+    if (behavior.greenery) {
+      value += 6 + (player.game.getOxygenLevel() < player.game.max.oxygen ? this.trValue(player) : 0) + 3;
+    }
+    if (behavior.city) {
+      value += this.bestCity(player) + rounds * 0.5;
+    }
+    if (behavior.tile) {
+      value += 3;
+    }
+    if (behavior.drawCard) {
+      value += (typeof behavior.drawCard === 'number' ? behavior.drawCard : 1) * 3;
+    }
+    if (behavior.standardResource) {
+      value += (typeof behavior.standardResource === 'number' ? behavior.standardResource : behavior.standardResource.count) * 1.8;
+    }
+    if (behavior.greeneryDiscount) {
+      value += behavior.greeneryDiscount * rounds * 1.5;
+    }
     if (behavior.addResources !== undefined) {
       const vp = card.victoryPoints;
       const resourceValue = typeof vp === 'object' && vp.resourcesHere !== undefined ? 6 * (vp.each ?? 1) / (vp.per ?? 1) : 1;
       value += counter.count(behavior.addResources) * resourceValue;
     }
-    if (behavior.colonies?.buildColony) value += 8 + rounds * 1.5;
-    if (behavior.removeAnyPlants) value += Math.min(3, behavior.removeAnyPlants * 0.4);
-    if (behavior.decreaseAnyProduction) value += Math.min(4, rounds * 0.5);
+    if (behavior.colonies?.buildColony) {
+      value += 8 + rounds * 1.5;
+    }
+    if (behavior.removeAnyPlants) {
+      value += Math.min(3, behavior.removeAnyPlants * 0.4);
+    }
+    if (behavior.decreaseAnyProduction) {
+      value += Math.min(4, rounds * 0.5);
+    }
     return value;
   }
 
   public static action(card: ICard, player: IPlayer): number {
-    if (card instanceof ActionCard) return this.effect(card.actionBehavior, card, player);
-    if ([CardName.BIRDS, CardName.FISH, CardName.PETS].includes(card.name)) return 6;
+    if (card instanceof ActionCard) {
+      return this.effect(card.actionBehavior, card, player);
+    }
+    if ([CardName.BIRDS, CardName.FISH, CardName.PETS].includes(card.name)) {
+      return 6;
+    }
     return 3;
   }
 
   public static card(card: ICard, player: IPlayer, cost?: number, corporation?: ICorporationCard): number {
-    if (isICorporationCard(card)) return this.corporation(card, player);
+    if (isICorporationCard(card)) {
+      return this.corporation(card, player);
+    }
     const rounds = this.rounds(player);
     let value = this.effect(card.behavior, card, player);
     // Don't pretend bespoke implementations have no effect; the estimate stays conservative.
-    if (!card.behavior && !isIStandardProjectCard(card)) value += (card.cost ?? 0) * 0.65 + 3;
-    try { value += card.getVictoryPoints(player) * 6; } catch { /* Some bespoke VP need a tile already placed. */ }
-    if (isIActionCard(card)) value += Math.max(0, this.action(card, player)) * rounds * 0.65;
+    if (!card.behavior && !isIStandardProjectCard(card)) {
+      value += (card.cost ?? 0) * 0.65 + 3;
+    }
+    try {
+      value += card.getVictoryPoints(player) * 6;
+    } catch { /* Some bespoke VP need a tile already placed. */ }
+    if (isIActionCard(card)) {
+      value += Math.max(0, this.action(card, player)) * rounds * 0.65;
+    }
     value += (ENGINE_VALUE[card.name] ?? 0) * rounds / 5;
     if (card.cardDiscount) {
       const discounts = Array.isArray(card.cardDiscount) ? card.cardDiscount : [card.cardDiscount];
-      for (const discount of discounts) value += discount.amount * rounds * (discount.tag ? 0.7 : 1.3);
+      for (const discount of discounts) {
+        value += discount.amount * rounds * (discount.tag ? 0.7 : 1.3);
+      }
     }
     for (const tag of card.tags) {
-      if (tag === Tag.SCIENCE) value += rounds > 3 ? 2 : 0.3;
-      if (tag === Tag.JOVIAN) value += player.tags.count(Tag.JOVIAN) * 0.5;
-      if (tag === Tag.PLANT && player.production.asUnits().plants > 0) value += 1;
+      if (tag === Tag.SCIENCE) {
+        value += rounds > 3 ? 2 : 0.3;
+      }
+      if (tag === Tag.JOVIAN) {
+        value += player.tags.count(Tag.JOVIAN) * 0.5;
+      }
+      if (tag === Tag.PLANT && player.production.asUnits().plants > 0) {
+        value += 1;
+      }
       const owns = (name: CardName) => corporation?.name === name || player.tableau.has(name);
-      if (tag === Tag.EARTH && owns(CardName.POINT_LUNA)) value += 3;
-      if (tag === Tag.EARTH && owns(CardName.TERACTOR)) value += 3;
-      if (tag === Tag.SPACE && owns(CardName.PHOBOLOG)) value += 2;
-      if (tag === Tag.PLANT && owns(CardName.ECOLINE)) value += 1.5;
-      if (tag === Tag.CITY && owns(CardName.THARSIS_REPUBLIC)) value += 3 + rounds * 0.7;
-      if (tag === Tag.POWER && owns(CardName.THORGATE)) value += 3;
+      if (tag === Tag.EARTH && owns(CardName.POINT_LUNA)) {
+        value += 3;
+      }
+      if (tag === Tag.EARTH && owns(CardName.TERACTOR)) {
+        value += 3;
+      }
+      if (tag === Tag.SPACE && owns(CardName.PHOBOLOG)) {
+        value += 2;
+      }
+      if (tag === Tag.PLANT && owns(CardName.ECOLINE)) {
+        value += 1.5;
+      }
+      if (tag === Tag.CITY && owns(CardName.THARSIS_REPUBLIC)) {
+        value += 3 + rounds * 0.7;
+      }
+      if (tag === Tag.POWER && owns(CardName.THORGATE)) {
+        value += 3;
+      }
     }
     if (isIStandardProjectCard(card)) {
       switch (card.name) {
@@ -150,7 +215,9 @@ export class BotStrategy {
     value += (premium[card.name] ?? 3) * rounds / 7;
     const tag = card.name === CardName.PHOBOLOG ? Tag.SPACE : card.name === CardName.TERACTOR || card.name === CardName.POINT_LUNA ? Tag.EARTH :
       card.name === CardName.ECOLINE ? Tag.PLANT : card.name === CardName.THORGATE ? Tag.POWER : undefined;
-    if (tag) value += player.dealtProjectCards.filter((project) => project.tags.includes(tag)).length * 2;
+    if (tag) {
+      value += player.dealtProjectCards.filter((project) => project.tags.includes(tag)).length * 2;
+    }
     return value;
   }
 
@@ -163,11 +230,19 @@ export class BotStrategy {
     let value = space.bonus.reduce((sum, resource) => sum + (bonus[resource] ?? 1), 0);
     const adjacent = player.game.board.getAdjacentSpaces(space);
     for (const other of adjacent) {
-      if (other.tile && OCEAN_TILES.has(other.tile.tileType)) value += player.oceanBonus;
-      if (/greenery|forest|plants/i.test(kind) && other.tile && CITY_TILES.has(other.tile.tileType)) value += other.player?.id === player.id ? 6 : -6;
+      if (other.tile && OCEAN_TILES.has(other.tile.tileType)) {
+        value += player.oceanBonus;
+      }
+      if (/greenery|forest|plants/i.test(kind) && other.tile && CITY_TILES.has(other.tile.tileType)) {
+        value += other.player?.id === player.id ? 6 : -6;
+      }
       if (/city/i.test(kind)) {
-        if (other.tile && GREENERY_TILES.has(other.tile.tileType)) value += 6;
-        if (!other.tile) value += 0.7;
+        if (other.tile && GREENERY_TILES.has(other.tile.tileType)) {
+          value += 6;
+        }
+        if (!other.tile) {
+          value += 0.7;
+        }
       }
     }
     return value;
@@ -179,10 +254,14 @@ export class BotStrategy {
 
   public static award(name: string, player: IPlayer): number | undefined {
     const award = player.game.awards.find((award) => award.name === name);
-    if (!award) return undefined;
+    if (!award) {
+      return undefined;
+    }
     const own = award.getScore(player);
     const rivals = player.game.players.filter((other) => other.id !== player.id).map((other) => award.getScore(other));
-    if (rivals.some((score) => score >= own)) return -Infinity;
+    if (rivals.some((score) => score >= own)) {
+      return -Infinity;
+    }
     return 30 * (this.rounds(player) <= 3 ? 0.85 : 0.5) - player.awardFundingCost();
   }
 
@@ -192,12 +271,24 @@ export class BotStrategy {
     const count = benefit.quantity[index] ?? 0;
     let value = count;
     const resource = benefit.resource;
-    if (benefit.type === ColonyBenefit.GAIN_RESOURCES && resource && !Array.isArray(resource)) value = count * this.resource(resource, player);
-    if (benefit.type === ColonyBenefit.GAIN_PRODUCTION && resource && !Array.isArray(resource)) value = count * this.resource(resource, player) * this.rounds(player) * 0.8;
-    if ([ColonyBenefit.DRAW_CARDS, ColonyBenefit.DRAW_CARDS_AND_DISCARD_ONE, ColonyBenefit.DRAW_CARDS_AND_KEEP_ONE].includes(benefit.type)) value = count * 2.5;
-    if (benefit.type === ColonyBenefit.GAIN_TR) value = count * this.trValue(player);
-    if (benefit.type === ColonyBenefit.GAIN_VP) value = count * 6;
-    if (build) value += this.rounds(player) * 1.5;
+    if (benefit.type === ColonyBenefit.GAIN_RESOURCES && resource && !Array.isArray(resource)) {
+      value = count * this.resource(resource, player);
+    }
+    if (benefit.type === ColonyBenefit.GAIN_PRODUCTION && resource && !Array.isArray(resource)) {
+      value = count * this.resource(resource, player) * this.rounds(player) * 0.8;
+    }
+    if ([ColonyBenefit.DRAW_CARDS, ColonyBenefit.DRAW_CARDS_AND_DISCARD_ONE, ColonyBenefit.DRAW_CARDS_AND_KEEP_ONE].includes(benefit.type)) {
+      value = count * 2.5;
+    }
+    if (benefit.type === ColonyBenefit.GAIN_TR) {
+      value = count * this.trValue(player);
+    }
+    if (benefit.type === ColonyBenefit.GAIN_VP) {
+      value = count * 6;
+    }
+    if (build) {
+      value += this.rounds(player) * 1.5;
+    }
     return value;
   }
 }

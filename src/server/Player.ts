@@ -3,6 +3,7 @@ import {PlayerId} from '../common/Types';
 import {MILESTONE_COST, PRODUCTION_MINIMUMS, REDS_RULING_POLICY_COST} from '../common/constants';
 import {cardsFromJSON, ceosFromJSON, corporationCardsFromJSON, newCorporationCard, preludesFromJSON} from './createCard';
 import {CardName} from '../common/cards/CardName';
+import {startingCorporationBudget} from '../common/game/startingCorporations';
 import {CardType} from '../common/cards/CardType';
 import {Color} from '../common/Color';
 import {ICorporationCard} from './cards/corporation/ICorporationCard';
@@ -1019,62 +1020,46 @@ export class Player implements IPlayer {
 
   public playCorporationCard(corporationCard: ICorporationCard, secondCorporation?: ICorporationCard): void {
     const additionalCorp = this.playedCards.corporations().length > 0;
-
-    this.playedCards.push(corporationCard);
-
-    // Update starting MC
-    this.megaCredits += corporationCard.startingMegaCredits;
-    // Update card cost.
-    if (corporationCard.cardCost !== undefined) {
+    const corporations = secondCorporation ? [corporationCard, secondCorporation] : [corporationCard];
+    const budget = startingCorporationBudget(corporations, this.cardCost);
+    // Fund the entire starting hand before paying for it, regardless of pick order.
+    this.megaCredits += budget.megacredits;
+    if (secondCorporation) {
+      this.cardCost = budget.cardCost;
+      this.pickedSecondCorporationCard = undefined;
+    } else if (corporationCard.cardCost !== undefined) {
+      // Additional corporations played later (Merger) still modify the existing price.
       this.cardCost += corporationCard.cardCost - constants.CARD_COST;
     }
-    // Two corporations: the cheaper card price of the two.
-    const dualCardCost = secondCorporation === undefined ? undefined :
-      Math.min(corporationCard.cardCost ?? constants.CARD_COST, secondCorporation.cardCost ?? constants.CARD_COST);
-    if (dualCardCost !== undefined) {
-      this.cardCost = dualCardCost;
+
+    const kept = this.cardsInHand.length;
+    const cost = additionalCorp || corporationCard.name === CardName.BEGINNER_CORPORATION ? 0 : kept * this.cardCost;
+    if (cost > 0 && budget.titaniumCredit === 0) {
+      this.stock.deduct(Resource.MEGACREDITS, cost);
     }
 
-    // Luna Trade Federation may pay with its starting titanium, which only arrives when the corp is played.
-    // TODO(kberg): Always pay with SelectPaymentDeferred, which pays with M€ when there's no choice,
-    // and log "kept N project cards" in its andThen.
-    let deferredCardCost = 0;
-    if (additionalCorp === false && corporationCard.name !== CardName.BEGINNER_CORPORATION) {
-      const diff = this.cardsInHand.length * this.cardCost;
-      if (corporationCard.name === CardName.LUNA_TRADE_FEDERATION) {
-        deferredCardCost = diff;
-      } else {
-        this.stock.deduct(Resource.MEGACREDITS, diff);
-      }
-      if (diff > 0) {
+    for (const card of corporations) {
+      this.playedCards.push(card);
+      if (cost > 0 && card.name === CardName.SOLBANK) {
         PathfindersExpansion.addToSolBank(this);
       }
+      this.game.log('${0} played ${1}', (b) => b.player(this).card(card));
+      ColoniesHandler.maybeActivateColonies(this.game, card);
+      this.defer(card.play(this));
+      // Luna's starting titanium becomes available when it enters play, in either slot.
+      if (cost > 0 && card.name === CardName.LUNA_TRADE_FEDERATION) {
+        this.game.defer(new SelectPaymentDeferred(this, cost, {title: 'Select how to pay for your project cards'}));
+      }
+      if (card.initialAction !== undefined && card.initialActionText !== undefined) {
+        this.pendingInitialActions.push(card);
+      }
+      if (!additionalCorp && card === corporationCard) {
+        this.game.log('${0} kept ${1} project cards', (b) => b.player(this).number(kept));
+      }
+      this.onCardPlayed(card);
     }
-    this.game.log('${0} played ${1}', (b) => b.player(this).card(corporationCard));
-    // Calculating this before playing the corporation card, which might change the player's hand size.
-    const numberOfCardInHand = this.cardsInHand.length;
-    ColoniesHandler.maybeActivateColonies(this.game, corporationCard);
-    this.defer(corporationCard.play(this));
-    if (deferredCardCost > 0) {
-      this.game.defer(new SelectPaymentDeferred(this, deferredCardCost, {title: 'Select how to pay for your project cards'}));
-    }
-    if (corporationCard.initialAction !== undefined && corporationCard.initialActionText !== undefined) {
-      this.pendingInitialActions.push(corporationCard);
-    }
-    if (additionalCorp === false) {
-      this.game.log('${0} kept ${1} project cards', (b) => b.player(this).number(numberOfCardInHand));
-    }
-
-    this.onCardPlayed(corporationCard);
-
-    // Two corporations: the other one is played as well, and the starting M€ is half of the sum.
-    if (secondCorporation !== undefined && dualCardCost !== undefined) {
-      this.pickedSecondCorporationCard = undefined;
-      this.playCorporationCard(secondCorporation);
-      this.cardCost = dualCardCost;
-      const total = corporationCard.startingMegaCredits + secondCorporation.startingMegaCredits;
-      this.megaCredits -= total - Math.floor(total / 2);
-      this.game.log('${0} starts with half of the M€ of both corporations: ${1}', (b) => b.player(this).number(Math.floor(total / 2)));
+    if (secondCorporation) {
+      this.game.log('${0} starts with half of the M€ of both corporations: ${1}', (b) => b.player(this).number(budget.megacredits));
     }
 
     if (!additionalCorp) {

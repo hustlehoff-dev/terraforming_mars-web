@@ -64,7 +64,7 @@ import Card from '@/client/components/card/Card.vue';
 import {CardName} from '@/common/cards/CardName';
 import DecisionTiles from '@/client/components/board/DecisionTiles.vue';
 import {DecisionChoice, decisionChoice} from '@/client/components/board/DecisionChoice';
-import {actionMenu} from '@/client/components/board/MissionQuickAction';
+import {actionMenu, isPartyAction} from '@/client/components/board/MissionQuickAction';
 import {vueRoot} from '@/client/components/vueRoot';
 import {isHTMLElement} from '@/client/utils/vueUtils';
 import {PlayerViewModel} from '@/common/models/PlayerModel';
@@ -239,7 +239,7 @@ export default defineComponent({
       return option;
     },
     isImmediateChoice(option: PlayerInputModel): boolean {
-      return this.showsave && option.type === 'option' && (option.warnings?.length ?? 0) === 0 && option.warning === undefined;
+      return this.showsave && option.type === 'option' && !isPartyAction(option) && (option.warnings?.length ?? 0) === 0 && option.warning === undefined;
     },
     chooseTile(index: number) {
       const option = this.displayedOptions[index];
@@ -284,7 +284,7 @@ export default defineComponent({
     /** In the game's HUD windows a plain option (no further input) is chosen with one click. */
     chooseAtOnce(option: PlayerInputModel, displayedIdx: number, event: MouseEvent) {
       const label = event.currentTarget;
-      if (!this.showsave || option.type !== 'option' || (option.warnings?.length ?? 0) > 0 || !(label instanceof HTMLElement)) {
+      if (!this.isImmediateChoice(option) || !(label instanceof HTMLElement)) {
         return;
       }
       if (label.closest('#player-home.mission-cinematic, dialog.deck-choice-dialog') === null) {

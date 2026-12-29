@@ -14,12 +14,16 @@ export class TestBot {
   /** Player polling also wakes bots after loading a save or restarting the server. */
   public static wake(game: IGame, loader: IGameLoader): void {
     if (!game.gameOptions.testBotColors?.length || game.paused !== undefined || game.phase === Phase.END ||
-      this.running.has(game.id) || this.timers.has(game.id)) return;
+      this.running.has(game.id) || this.timers.has(game.id)) {
+      return;
+    }
     if (!game.players.some((player) => {
       const input = player.getWaitingFor();
       return game.gameOptions.testBotColors?.includes(player.color) &&
         ((input !== undefined && !input.optional && !this.blocked.get(game)?.has(`${player.id}:${player.requestId}`)) || game.undoTurnRequest !== undefined);
-    })) return;
+    })) {
+      return;
+    }
     const timer = setTimeout(() => {
       this.timers.delete(game.id);
       void this.step(game.id, loader).catch((error) => console.warn('Test bot failed', error));
@@ -29,13 +33,17 @@ export class TestBot {
   }
 
   private static async step(id: GameId, loader: IGameLoader): Promise<void> {
-    if (this.running.has(id)) return;
+    if (this.running.has(id)) {
+      return;
+    }
     this.running.add(id);
     let game: IGame | undefined;
     let progressed = false;
     try {
       game = await loader.getGame(id);
-      if (!game || game.paused !== undefined || game.phase === Phase.END) return;
+      if (!game || game.paused !== undefined || game.phase === Phase.END) {
+        return;
+      }
       const colors = game.gameOptions.testBotColors ?? [];
       const request = UndoTurn.current(game);
       if (request) {
@@ -45,13 +53,19 @@ export class TestBot {
         return;
       }
       for (const player of game.players) {
-        if (!colors.includes(player.color)) continue;
+        if (!colors.includes(player.color)) {
+          continue;
+        }
         const input = player.getWaitingFor();
         const key = `${player.id}:${player.requestId}`;
-        if (!input || input.optional || this.blocked.get(game)?.has(key)) continue;
+        if (!input || input.optional || this.blocked.get(game)?.has(key)) {
+          continue;
+        }
         try {
           const response = TestBotDecision.choose(input, player);
-          if (!response) throw new Error(`Unsupported decision: ${input.type}`);
+          if (!response) {
+            throw new Error(`Unsupported decision: ${input.type}`);
+          }
           game.markSeen(player);
           player.process(response);
           await loader.saveGame(game);
@@ -70,7 +84,9 @@ export class TestBot {
       }
     } finally {
       this.running.delete(id);
-      if (progressed && game) this.wake(game, loader);
+      if (progressed && game) {
+        this.wake(game, loader);
+      }
     }
   }
 }

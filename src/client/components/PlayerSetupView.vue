@@ -208,14 +208,15 @@ export default defineComponent({
           steps.push({key: 'ceos', title: 'CEO draft', text: translateTextWithParams('From ${0} CEOs you keep 1 and pass the rest on. You end with ${0}.', [String(options.startingCeos)])});
         }
       }
-      const choice = [translateTextWithParams('corporation: 1 of ${0}', [String(options.startingCorporations)])];
+      const dealt = this.playerView.dealtCorporationCards.length || options.startingCorporations * (options.dualCorporations ? 2 : 1);
+      const choice = [translateTextWithParams(options.dualCorporations ? 'corporations: 2 of ${0}' : 'corporation: 1 of ${0}', [String(dealt)])];
       if (preludes) {
         choice.push(translateTextWithParams('preludes: 2 of ${0}', [String(options.startingPreludes)]));
       }
       if (ceos) {
         choice.push(translateTextWithParams('CEO: 1 of ${0}', [String(options.startingCeos)]));
       }
-      choice.push(translateText('project cards: any of the 10, 3 M€ each'));
+      choice.push(translateText(options.dualCorporations ? 'project cards: up to 10 at the lower of the two prices' : 'project cards: any of the 10, 3 M€ each'));
       steps.push({key: 'choice', title: 'Starting choice', text: choice.join(', ') + '.'});
       steps.push({key: 'start', title: 'Start', text: translateText(preludes ? 'Corporations and preludes are played, then generation 1.' : 'Corporations are played, then generation 1.')});
       return steps;
@@ -250,7 +251,7 @@ export default defineComponent({
         return groups;
       }
       if (view.pickedCorporationCard.length > 0) {
-        groups.push({key: 'corp', title: 'Corporation', cards: view.pickedCorporationCard});
+        groups.push({key: 'corp', title: view.pickedCorporationCard.length > 1 ? 'Corporations' : 'Corporation', cards: view.pickedCorporationCard});
         if (this.game.gameOptions.expansions.prelude && view.preludeCardsInHand.length > 0) {
           groups.push({key: 'prelude', title: 'Preludes', cards: view.preludeCardsInHand});
         }

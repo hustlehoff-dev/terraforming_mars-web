@@ -28,6 +28,7 @@ import {PlayerId, GameId, SpectatorId, SpaceId} from '../common/Types';
 import {ChatLog} from './chat/ChatLog';
 import type {UndoTurnRequest} from './undo/UndoTurn';
 import {PlayerInput} from './PlayerInput';
+import {InputError} from './inputs/InputError';
 import {CardResource} from '../common/CardResource';
 import {Resource} from '../common/Resource';
 import {AndThen, DeferredAction, SimpleDeferredAction} from './deferredActions/DeferredAction';
@@ -438,6 +439,19 @@ export class Game implements IGame, Logger {
 
     const corporationDeck = new CorporationDeck(gameCards.getCorporationCards(), [], rng);
     corporationDeck.shuffle();
+    // Reserve an equal choice for each player, even with banned cards or a small custom deck.
+    const availablePerPlayer = Math.floor(corporationDeck.size() / players.length);
+    let corpsPerPlayer = gameOptions.startingCorporations;
+    if (gameOptions.dualCorporations) {
+      if (availablePerPlayer < 2) {
+        throw new InputError(`Must select at least ${2 * players.length} corporations`);
+      }
+      const requested = Math.max(1, Math.floor(gameOptions.startingCorporations) || 1) * 2;
+      corpsPerPlayer = Math.min(requested, availablePerPlayer);
+    } else if (corpsPerPlayer > availablePerPlayer) {
+      gameOptions.startingCorporations = 2;
+      corpsPerPlayer = gameOptions.startingCorporations;
+    }
 
     const preludeDeck = new PreludeDeck(gameCards.getPreludeCards(), [], rng);
     preludeDeck.shuffle();
@@ -528,14 +542,6 @@ export class Game implements IGame, Logger {
       }
     }
 
-    // Failsafe for exceeding corporation pool
-    // (I do not think this is necessary any further given how corporation cards are stored now)
-    const corpsPerPlayer = gameOptions.startingCorporations * (gameOptions.dualCorporations ? 2 : 1);
-    const minCorpsRequired = players.length * corpsPerPlayer;
-    if (minCorpsRequired > corporationDeck.drawPile.length) {
-      gameOptions.startingCorporations = 2;
-    }
-
     // Initialize each player:
     // Give them their corporation cards, other cards, starting production,
     // handicaps.
@@ -553,6 +559,7 @@ export class Game implements IGame, Logger {
       }
 
       if (!player.beginner ||
+        gameOptions.dualCorporations ||
         // Bypass beginner choice if any extension is chosen
         gameOptions.ceoExtension ||
         gameOptions.preludeExtension ||
@@ -564,7 +571,7 @@ export class Game implements IGame, Logger {
         gameOptions.preludeDraftVariant ||
         gameOptions.underworldExpansion ||
         gameOptions.moonExpansion) {
-        player.dealtCorporationCards.push(...corporationDeck.drawN(game, gameOptions.startingCorporations * (gameOptions.dualCorporations ? 2 : 1)));
+        player.dealtCorporationCards.push(...corporationDeck.drawN(game, corpsPerPlayer));
         if (gameOptions.initialDraftVariant === false) {
           const cards = projectDeck.drawN(game, 10);
           LogHelper.logProjectOffer(player, cards);

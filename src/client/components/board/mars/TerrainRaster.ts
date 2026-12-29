@@ -50,7 +50,9 @@ export class TerrainRaster {
       canvas.width = this.config.width;
       canvas.height = this.config.height;
       ctx = canvas.getContext('2d', {willReadFrequently: true}) as Context | null ?? undefined;
-      if (!ctx) throw new Error('Terrain canvas unavailable');
+      if (!ctx) {
+        throw new Error('Terrain canvas unavailable');
+      }
       this.contexts[index] = ctx;
     }
     const {width, height, density, rect} = this.config;
@@ -67,7 +69,9 @@ export class TerrainRaster {
 
   private write(channel: number, context: Context): void {
     const pixels = context.getImageData(0, 0, this.config.width, this.config.height).data;
-    for (let i = 0; i < this.pixels.length; i += 4) this.pixels[i + channel] = pixels[i];
+    for (let i = 0; i < this.pixels.length; i += 4) {
+      this.pixels[i + channel] = pixels[i];
+    }
   }
 
   public draw(job: TerrainRasterJob): Uint8Array {
@@ -75,7 +79,9 @@ export class TerrainRaster {
       const ctx = this.context(0);
       ctx.filter = `blur(${9 * job.density}px)`;
       ctx.beginPath();
-      for (const cell of job.oceans) hexPath(ctx, cell);
+      for (const cell of job.oceans) {
+        hexPath(ctx, cell);
+      }
       ctx.fill();
       this.write(0, ctx);
       this.oceanKey = job.oceanKey;
@@ -84,7 +90,9 @@ export class TerrainRaster {
       const ctx = this.context(1);
       ctx.filter = `blur(${8 * job.density}px)`;
       ctx.beginPath();
-      for (const cell of job.greenery) hexPath(ctx, cell);
+      for (const cell of job.greenery) {
+        hexPath(ctx, cell);
+      }
       ctx.fill();
       this.write(1, ctx);
       this.greeneryKey = job.greeneryKey;

@@ -25,8 +25,13 @@ export type MissionQuickAction = {
 
 const ACTION_MENU_TITLES = new Set(['Take your first action', 'Take your next action']);
 
-function titleOf(input: PlayerInputModel): string {
+export function titleOf(input: PlayerInputModel): string {
   return typeof input.title === 'string' ? input.title : input.title.message;
+}
+
+/** Party actions may spend resources as soon as the server receives the option. */
+export function isPartyAction(input: PlayerInputModel): boolean {
+  return titleOf(input) === '${0} (Turmoil ${1})';
 }
 
 /** The player's main "take an action" menu, if that is what the server is waiting for. */

@@ -26,7 +26,7 @@ import {AwardScorer} from '../awards/AwardScorer';
 import {SpaceId} from '../../common/Types';
 import {cardsToModel, coloniesToModel} from './ModelUtils';
 import {runId} from '../utils/server-ids';
-import {toName} from '../../common/utils/utils';
+import {deNull, toName} from '../../common/utils/utils';
 import {MAX_AWARDS, MAX_MILESTONES} from '../../common/constants';
 
 export class Server {
@@ -136,7 +136,7 @@ export class Server {
       id: player.id,
       color: player.color,
       runId: runId,
-      pickedCorporationCard: player.pickedCorporationCard ? cardsToModel(player, [player.pickedCorporationCard]) : [],
+      pickedCorporationCard: cardsToModel(player, deNull([player.pickedCorporationCard, player.pickedSecondCorporationCard])),
       preludeCardsInHand: cardsToModel(player, player.preludeCardsInHand),
       requestId: player.requestId,
       canCancelPlacement: player.game.canCancelPlacement(player) || undefined,

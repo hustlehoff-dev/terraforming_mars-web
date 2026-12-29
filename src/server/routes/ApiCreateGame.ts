@@ -20,6 +20,7 @@ import {RouteError} from './RouteError';
 import {CEO_CARDS_DEALT_PER_PLAYER} from '../../common/constants';
 import {hasNegativeEscapeVelocityOption, sanitizeEscapeVelocityOptions} from '../../common/game/escapeVelocity';
 import {TestBot} from '../bots/TestBot';
+import {InputError} from '../inputs/InputError';
 
 function parseQuotaConfig(struct: any): QuotaConfig {
   let {limit} = struct;
@@ -89,7 +90,7 @@ export class ApiCreateGame extends Handler {
         throw RouteError.badRequest(`Must select at least ${required} ${type}`);
       }
     }
-    validate(gameReq.customCorporationsList, gameReq.startingCorporations, 'corporations');
+    validate(gameReq.customCorporationsList, gameReq.dualCorporations ? 2 : gameReq.startingCorporations, 'corporations');
     validate(gameReq.customPreludes, gameReq.startingPreludes, 'preludes');
     validate(gameReq.customCeos, Math.max(gameReq.startingCeos ?? 0, CEO_CARDS_DEALT_PER_PLAYER), 'CEOs');
   }
@@ -219,6 +220,9 @@ export class ApiCreateGame extends Handler {
       this.quotaHandlers.forEach((handler) => handler.record(ctx));
       responses.writeJson(res, ctx, Server.getSimpleGameModel(game));
     } catch (error) {
+      if (error instanceof InputError) {
+        throw RouteError.badRequest(error.message);
+      }
       if (error instanceof RouteError) {
         throw error;
       }

@@ -366,7 +366,7 @@ import MissionParameters from '@/client/components/board/MissionParameters.vue';
 import MissionUndoTurn from '@/client/components/board/MissionUndoTurn.vue';
 import MissionPlayersPanel from '@/client/components/board/MissionPlayersPanel.vue';
 import {PlayedCardLogModel} from '@/common/models/PlayedCardLogModel';
-import {actionMenu, cardActionOption, getMissionQuickActions, MaxedParameters, MissionQuickAction, passOptionIndex, showsCards} from '@/client/components/board/MissionQuickAction';
+import {actionMenu, cardActionOption, getMissionQuickActions, isPartyAction, MaxedParameters, MissionQuickAction, passOptionIndex, showsCards} from '@/client/components/board/MissionQuickAction';
 import MissionCardStage from '@/client/components/board/MissionCardStage.vue';
 import {SoundManager} from '@/client/utils/SoundManager';
 import {KeyboardNavigation} from '@/client/components/KeyboardNavigation';
@@ -918,8 +918,8 @@ export default defineComponent({
         (this.$refs.coloniesWindow as InstanceType<typeof MissionColonies> | undefined)?.openWindow();
         return;
       }
-      // A plain menu entry (no further choice) is done at once, like the other buttons.
-      if (action.id.startsWith('menu:') && option?.type === 'option' && option.title !== '${0} (Turmoil ${1})') {
+      // The ruling party sends a parameterized title. Show its cost and effect before the player pays.
+      if (action.id.startsWith('menu:') && option?.type === 'option' && !isPartyAction(option)) {
         this.respondToMenu({type: 'or', index: action.index, response: {type: 'option'}});
         return;
       }

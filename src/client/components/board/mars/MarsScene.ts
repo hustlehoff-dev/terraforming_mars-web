@@ -91,7 +91,9 @@ export class MarsScene {
     private readonly onFrame: () => void,
   ) {
     this.geometry = boardGeometry(large);
-    this.state = new TerrainState(this.geometry, () => { this.dirty = true; });
+    this.state = new TerrainState(this.geometry, () => {
+      this.dirty = true;
+    });
     this.renderer = new WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
     this.renderer.setPixelRatio(this.pixelRatio());
     this.renderer.outputColorSpace = SRGBColorSpace;
@@ -217,7 +219,9 @@ export class MarsScene {
    */
   public setClimate(climate: Climate) {
     const previous = this.climate;
-    if (previous && previous.temperature === climate.temperature && previous.oxygen === climate.oxygen && previous.oceans === climate.oceans) return;
+    if (previous && previous.temperature === climate.temperature && previous.oxygen === climate.oxygen && previous.oceans === climate.oceans) {
+      return;
+    }
     this.climate = climate;
     for (const material of [this.planetMaterial, this.atmosphereMaterial]) {
       material.uniforms.air.value = climate.oxygen;
@@ -589,7 +593,9 @@ export class MarsScene {
     this.width = width;
     this.height = height;
     this.safe = safe;
-    if (resized) this.renderer.setDrawingBufferSize(this.width, this.height, this.pixelRatio());
+    if (resized) {
+      this.renderer.setDrawingBufferSize(this.width, this.height, this.pixelRatio());
+    }
     this.projectionDirty = true;
     this.computeHome();
     this.placeOrbitals();
@@ -752,14 +758,20 @@ export class MarsScene {
     }
     const moving = before.x !== this.current.x || before.y !== this.current.y || before.d !== this.current.d;
 
-    if (moving) this.projectionDirty = true;
+    if (moving) {
+      this.projectionDirty = true;
+    }
     // Keep crisp pixels. Idle weather is intentionally slow; CPU stalls must never reduce image quality.
     const pulsing = this.pulseStart > 0 && now - this.pulseStart < PULSE_MS + 100;
     const active = moving || this.projectionDirty || this.dirty || pulsing;
     const ambientDue = !this.reducedMotion && now - this.lastRender >= (this.compactDisplay ? 125 : 100);
-    if (!active && !ambientDue) return;
+    if (!active && !ambientDue) {
+      return;
+    }
     const minInterval = this.compactDisplay ? 1000 / 30 : 1000 / 45;
-    if (this.lastRender > 0 && now - this.lastRender < minInterval) return;
+    if (this.lastRender > 0 && now - this.lastRender < minInterval) {
+      return;
+    }
     const seconds = this.reducedMotion ? 0 : (now - this.start) / 1000;
     this.planetMaterial.uniforms.time.value = seconds;
     const pulse = this.pulseStart > 0 ? Math.max(0, 1 - (now - this.pulseStart) / PULSE_MS) : 0;

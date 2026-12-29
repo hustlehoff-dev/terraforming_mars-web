@@ -1,4 +1,5 @@
 {
+   "${0} (Turmoil ${1})": "${0} (Niepokoje · ${1})",
    "Select a Mars First bonus.": "Wybierz bonus partii Teraz Mars.",
    "Gain 1 M€ for each building tag you have": "Otrzymujesz 1 M€ za każdy posiadany symbol Budowli.",
    "Gain 1 M€ for each tile you have ON MARS": "Otrzymujesz 1 M€ za każdy posiadany obszar miasta na powierzchni Marsa.",
@@ -47,6 +48,7 @@
    "Gain 1 M€ for each heat production you have": "Otrzymujesz 1 M€ za każdy posiadany poziom produkcji ciepła.",
    "Gain 1 heat for each heat production you have": "Otrzymujesz 1 jednostkę ciepła za każdy posiadany poziom produkcji ciepła.",
    "Select a Kelvinists policy.": "Wybierz program polityczny partii Kelwiniści.",
+   "Pay 7 M€ to increase your energy and heat production 1 step": "Wydaj 7 M€, aby podnieść produkcję energii i ciepła o 1 poziom.",
    "Pay 10 M€ to increase your energy and heat production 1 step": "Wydaj 10 M€, aby podnieść produkcję energii i ciepła o 1 poziom.",
    "When you raise temperature, gain 3 M€ per step raised": "Kiedy podnosisz poziom temperatury otrzymujesz 3 M€ za każdy podniesiony poziom.",
    "Convert 6 heat into temperature": "Wydaj 6 jednostek ciepła, aby podnieść temperaturę o 1 poziom.",

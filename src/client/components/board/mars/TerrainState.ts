@@ -91,7 +91,9 @@ export class TerrainState {
   }
 
   private startWorker(): void {
-    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return;
+    if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') {
+      return;
+    }
     try {
       this.worker = new Worker(new URL('./TerrainWorker.ts', import.meta.url));
       this.worker.onmessage = (event: MessageEvent<TerrainRasterResult>) => this.finish(event.data);
@@ -111,7 +113,9 @@ export class TerrainState {
 
   /** At most one raster in progress and one latest state waiting; intermediate moves are coalesced. */
   private dispatch(): void {
-    if (this.disposed || this.busy || !this.pending) return;
+    if (this.disposed || this.busy || !this.pending) {
+      return;
+    }
     const job = this.pending;
     this.pending = undefined;
     this.busy = true;
@@ -123,7 +127,9 @@ export class TerrainState {
       }
     } else {
       this.fallbackTimer = window.setTimeout(() => {
-        if (this.disposed) return;
+        if (this.disposed) {
+          return;
+        }
         this.fallback ??= new TerrainRaster(job);
         this.finish({revision: job.revision, pixels: this.fallback.draw(job)});
       }, 0);
@@ -131,7 +137,9 @@ export class TerrainState {
   }
 
   private finish(result: TerrainRasterResult): void {
-    if (this.disposed) return;
+    if (this.disposed) {
+      return;
+    }
     this.busy = false;
     if (result.revision === this.revision) {
       this.terrain.image.data = result.pixels;
@@ -153,8 +161,12 @@ export class TerrainState {
     const oceanKey = oceans.map(({id}) => id).join(',');
     const greeneryKey = greenery.map(({id}) => id).join(',');
     const terrainKey = [oceanKey, greeneryKey, cityKey].join('|');
-    if (this.terrainKey === terrainKey) return false;
-    if (this.cityKey !== cityKey) this.domes = cities.flatMap(domesFor);
+    if (this.terrainKey === terrainKey) {
+      return false;
+    }
+    if (this.cityKey !== cityKey) {
+      this.domes = cities.flatMap(domesFor);
+    }
     this.latest = {
       revision: ++this.revision, rect: this.rect, width: this.texelWidth, height: this.texelHeight,
       density: DENSITY, oceans, greenery, domes: this.domes, shadow, cityKey, oceanKey, greeneryKey,

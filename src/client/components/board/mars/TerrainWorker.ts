@@ -1,8 +1,8 @@
 import {TerrainRaster, TerrainRasterJob, TerrainRasterResult} from './TerrainRaster';
 
-const worker = globalThis as unknown as {
+const worker = self as unknown as {
   onmessage: (event: MessageEvent<TerrainRasterJob>) => void;
-  postMessage: (result: TerrainRasterResult, transfer: Array<Transferable>) => void;
+  postMessage: (result: TerrainRasterResult, transfer: Array<ArrayBuffer>) => void;
 };
 let raster: TerrainRaster | undefined;
 worker.onmessage = ({data}) => {

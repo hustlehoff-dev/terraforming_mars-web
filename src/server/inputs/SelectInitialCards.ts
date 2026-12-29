@@ -4,6 +4,7 @@ import {IPlayer} from '../IPlayer';
 import {SelectCard} from './SelectCard';
 import {Merger} from '../cards/promo/Merger';
 import {CardName} from '../../common/cards/CardName';
+import {startingCorporationBudget} from '../../common/game/startingCorporations';
 import {SelectInitialCardsModel} from '../../common/models/PlayerInputModel';
 import {InputError} from './InputError';
 import {OptionsInput} from './OptionsPlayerInput';
@@ -99,19 +100,9 @@ export class SelectInitialCards extends OptionsInput<undefined> {
   private completed(corporation: ICorporationCard, secondCorporation?: ICorporationCard) {
     const player = this.player;
     const game = player.game;
-    // Check for negative M€
-    let cardCost = corporation.cardCost !== undefined ? corporation.cardCost : player.cardCost;
-    let budget = corporation.startingMegaCredits;
-    if (secondCorporation !== undefined) {
-      // Two corporations: half of their M€, and the cheaper card price.
-      budget = Math.floor((corporation.startingMegaCredits + secondCorporation.startingMegaCredits) / 2);
-      cardCost = Math.min(cardCost, secondCorporation.cardCost ?? player.cardCost);
-    }
-    if (corporation.name === CardName.LUNA_TRADE_FEDERATION || secondCorporation?.name === CardName.LUNA_TRADE_FEDERATION) {
-      // Its 10 starting titanium is worth 2 M€ each.
-      budget += 20;
-    }
-    if (corporation.name !== CardName.BEGINNER_CORPORATION && player.cardsInHand.length * cardCost > budget) {
+    const cards = secondCorporation ? [corporation, secondCorporation] : [corporation];
+    const {megacredits, cardCost, titaniumCredit} = startingCorporationBudget(cards, player.cardCost);
+    if (corporation.name !== CardName.BEGINNER_CORPORATION && player.cardsInHand.length * cardCost > megacredits + titaniumCredit) {
       player.cardsInHand = [];
       player.preludeCardsInHand = [];
       throw new InputError('Too many cards selected');

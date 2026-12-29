@@ -1,4 +1,4 @@
-import {sum} from '../../common/utils/utils';
+import {startingCorporationBudget} from '../../common/game/startingCorporations';
 import {CardName} from '../../common/cards/CardName';
 import {Tag} from '../../common/cards/Tag';
 import {InputResponse} from '../../common/inputs/InputResponse';
@@ -21,29 +21,41 @@ type SetupPlan = {budget: number, cardCost: number, corporation: ICorporationCar
 /** Chooses ordinary, validated input responses. Never calls a card's effect directly. */
 export class TestBotDecision {
   public static choose(input: PlayerInput, player: IPlayer, setup?: SetupPlan): InputResponse | undefined {
-    if (input.optional) return undefined;
+    if (input.optional) {
+      return undefined;
+    }
     const model = input.toModel(player);
     switch (model.type) {
     case 'or': {
-      if (!(input instanceof OptionsInput)) return undefined;
+      if (!(input instanceof OptionsInput)) {
+        return undefined;
+      }
       const candidates = input.options.map((option, index) => ({option, index, score: this.priority(option, player)}))
         .filter(({score}) => Number.isFinite(score)).sort((a, b) => b.score - a.score);
       for (const {option, index} of candidates) {
         const response = this.choose(option, player, setup);
-        if (response) return {type: 'or', index, response};
+        if (response) {
+          return {type: 'or', index, response};
+        }
       }
       return undefined;
     }
     case 'and':
     case 'initialCards': {
-      if (!(input instanceof OptionsInput)) return undefined;
+      if (!(input instanceof OptionsInput)) {
+        return undefined;
+      }
       // Heat paid with heat and Stormcraft floaters (2 heat each): as much heat as allowed, floaters for the rest.
       if (model.type === 'and' && model.heatPayment !== undefined) {
         const [heatOption, floaterOption] = model.options;
-        if (heatOption?.type !== 'amount' || floaterOption?.type !== 'amount') return undefined;
+        if (heatOption?.type !== 'amount' || floaterOption?.type !== 'amount') {
+          return undefined;
+        }
         const target = model.heatPayment.target;
         const floaters = Math.max(0, Math.ceil((target - heatOption.max) / 2));
-        if (floaters > floaterOption.max) return undefined;
+        if (floaters > floaterOption.max) {
+          return undefined;
+        }
         const heat = Math.max(0, target - floaters * 2);
         return {type: 'and', responses: [{type: 'amount', amount: heat}, {type: 'amount', amount: floaters}]};
       }
@@ -54,31 +66,40 @@ export class TestBotDecision {
         const count = player.game.gameOptions.dualCorporations ? 2 : 1;
         const corps = [...player.dealtCorporationCards].sort((a, b) => BotStrategy.card(b, player) - BotStrategy.card(a, player)).slice(0, count);
         const corp = corps[0];
-        if (!corp || corps.length < count) return undefined;
-        const money = count === 2 ? Math.floor(sum(corps.map((c) => c.startingMegaCredits)) / 2) : corp.startingMegaCredits;
-        const cardCost = Math.min(...corps.map((c) => c.cardCost ?? player.cardCost));
-        plan = {budget: Math.max(0, money - 12), cardCost, corporation: corp};
+        if (!corp || corps.length < count) {
+          return undefined;
+        }
+        const {megacredits, cardCost} = startingCorporationBudget(corps, player.cardCost);
+        plan = {budget: Math.max(0, megacredits - 12), cardCost, corporation: corp};
         corporations = corps.map((c) => c.name);
       }
       const responses: Array<InputResponse> = [];
       for (const option of input.options) {
         const response = input instanceof SelectInitialCards && option === input.inputs.corp && plan ?
           {type: 'card' as const, cards: corporations} : this.choose(option, player, plan);
-        if (!response) return undefined;
+        if (!response) {
+          return undefined;
+        }
         responses.push(response);
       }
       return {type: model.type, responses};
     }
     case 'option': return {type: 'option'};
     case 'card': {
-      if (!(input instanceof SelectCard)) return undefined;
+      if (!(input instanceof SelectCard)) {
+        return undefined;
+      }
       const title = this.title(input);
       const values = new Map<CardName, number>();
       const value = (name: CardName) => {
         const cached = values.get(name);
-        if (cached !== undefined) return cached;
+        if (cached !== undefined) {
+          return cached;
+        }
         const card = input.cards.find((card) => card.name === name);
-        if (!card) return -Infinity;
+        if (!card) {
+          return -Infinity;
+        }
         const score = model.selectBlueCardAction ? BotStrategy.action(card, player) : BotStrategy.card(card, player, undefined, setup?.corporation);
         values.set(name, score);
         return score;
@@ -94,25 +115,33 @@ export class TestBotDecision {
       } else if (/sell patents/i.test(title)) {
         count = Math.min(model.max, cards.filter((card) => value(card.name) < 0).length);
       }
-      if (cards.length < count) return undefined;
+      if (cards.length < count) {
+        return undefined;
+      }
       return {type: 'card', cards: cards.slice(0, count).map((card) => card.name)};
     }
     case 'projectCard': {
-      if (!(input instanceof SelectCardToPlay)) return undefined;
-      const cards = model.cards.filter((card) => !card.isDisabled)
-        .map((card) => ({card, score: BotStrategy.card(input.cards.find((candidate) => candidate.name === card.name)!, player, card.calculatedCost)}))
-        .sort((a, b) => b.score - a.score).map(({card}) => card);
-      for (const cardModel of cards) {
-        const card = input.cards.find((candidate) => candidate.name === cardModel.name);
-        if (!card || cardModel.calculatedCost === undefined) continue;
+      if (!(input instanceof SelectCardToPlay)) {
+        return undefined;
+      }
+      const cards = model.cards.flatMap(({name, isDisabled, calculatedCost, reserveUnits}) => {
+        if (isDisabled || calculatedCost === undefined) {
+          return [];
+        }
+        const card = input.cards.find((candidate) => candidate.name === name);
+        return card ? [{card, calculatedCost, reserveUnits, score: BotStrategy.card(card, player, calculatedCost)}] : [];
+      }).sort((a, b) => b.score - a.score);
+      for (const {card, calculatedCost, reserveUnits} of cards) {
         const standard = isIStandardProjectCard(card);
         const options: Partial<PaymentOptions> = standard ? {...model.paymentOptions, ...card.canPayWith(player)} : {
           ...model.paymentOptions,
           steel: card.tags.includes(Tag.BUILDING) || player.lastCardPlayed === CardName.LAST_RESORT_INGENUITY,
           titanium: card.tags.includes(Tag.SPACE) || player.lastCardPlayed === CardName.LAST_RESORT_INGENUITY,
         };
-        const payment = this.payment(player, cardModel.calculatedCost, options, cardModel.reserveUnits);
-        if (payment) return {type: 'projectCard', card: card.name, payment};
+        const payment = this.payment(player, calculatedCost, options, reserveUnits);
+        if (payment) {
+          return {type: 'projectCard', card: card.name, payment};
+        }
       }
       return undefined;
     }
@@ -144,7 +173,9 @@ export class TestBotDecision {
     }
     case 'party': return model.parties[0] === undefined ? undefined : {type: 'party', partyName: model.parties[0]};
     case 'colony': {
-      if (!(input instanceof SelectColony)) return undefined;
+      if (!(input instanceof SelectColony)) {
+        return undefined;
+      }
       const build = /build|place.*colony/i.test(this.title(input));
       const colony = [...input.colonies].sort((a, b) => BotStrategy.colony(b, player, build) - BotStrategy.colony(a, player, build))[0];
       return colony ? {type: 'colony', colonyName: colony.name} : undefined;
@@ -191,13 +222,23 @@ export class TestBotDecision {
 
   private static priority(input: PlayerInput, player: IPlayer): number {
     const title = this.title(input);
-    if (/undo/i.test(title) || input.optional) return -Infinity;
-    if (/pass/i.test(title)) return 0;
-    if (/end turn/i.test(title)) return 0.1;
-    if (/send.*delegate/i.test(title)) return /lobby/i.test(title) ? 3 : -1;
+    if (/undo/i.test(title) || input.optional) {
+      return -Infinity;
+    }
+    if (/pass/i.test(title)) {
+      return 0;
+    }
+    if (/end turn/i.test(title)) {
+      return 0.1;
+    }
+    if (/send.*delegate/i.test(title)) {
+      return /lobby/i.test(title) ? 3 : -1;
+    }
     if (/^Pay.*(energy|titanium|M€)/i.test(title) && typeof input.title !== 'string') {
       const amount = input.title.data.find((item) => typeof item.value === 'number')?.value;
-      if (typeof amount === 'number') return -amount * (/energy/i.test(title) ? BotStrategy.resource('energy', player) : /titanium/i.test(title) ? BotStrategy.resource('titanium', player) : 1);
+      if (typeof amount === 'number') {
+        return -amount * (/energy/i.test(title) ? BotStrategy.resource('energy', player) : /titanium/i.test(title) ? BotStrategy.resource('titanium', player) : 1);
+      }
     }
     if (/Trade with a colony/i.test(title) && input instanceof OptionsInput) {
       const colony = input.options.find((option) => option instanceof SelectColony) as SelectColony | undefined;
@@ -208,9 +249,15 @@ export class TestBotDecision {
         return gain + fee;
       }
     }
-    if (/claim.*milestone/i.test(title)) return 40;
-    if (/convert.*heat/i.test(title)) return player.game.getTemperature() < player.game.max.temperature ? 20 : -1;
-    if (/convert.*plants|greenery|forest/i.test(title) && input.type !== 'projectCard') return 25;
+    if (/claim.*milestone/i.test(title)) {
+      return 40;
+    }
+    if (/convert.*heat/i.test(title)) {
+      return player.game.getTemperature() < player.game.max.temperature ? 20 : -1;
+    }
+    if (/convert.*plants|greenery|forest/i.test(title) && input.type !== 'projectCard') {
+      return 25;
+    }
     if (input instanceof SelectCardToPlay) {
       const model = input.toModel(player);
       return Math.max(-Infinity, ...model.cards.filter((card) => !card.isDisabled).map((card) => {
@@ -218,11 +265,19 @@ export class TestBotDecision {
         return actual ? BotStrategy.card(actual, player, card.calculatedCost) : -Infinity;
       }));
     }
-    if (/sell patents/i.test(title)) return player.cardsInHand.some((card) => BotStrategy.card(card, player) < 0) ? 1 : -Infinity;
-    if (input instanceof SelectCard && input.config.selectBlueCardAction) return Math.max(0, ...input.cards.map((card) => BotStrategy.action(card, player)));
-    if (input instanceof OptionsInput) return Math.max(-Infinity, ...input.options.map((option) => this.priority(option, player)));
+    if (/sell patents/i.test(title)) {
+      return player.cardsInHand.some((card) => BotStrategy.card(card, player) < 0) ? 1 : -Infinity;
+    }
+    if (input instanceof SelectCard && input.config.selectBlueCardAction) {
+      return Math.max(0, ...input.cards.map((card) => BotStrategy.action(card, player)));
+    }
+    if (input instanceof OptionsInput) {
+      return Math.max(-Infinity, ...input.options.map((option) => this.priority(option, player)));
+    }
     const award = BotStrategy.award(title, player);
-    if (award !== undefined) return award;
+    if (award !== undefined) {
+      return award;
+    }
     return 2;
   }
 
@@ -231,7 +286,9 @@ export class TestBotDecision {
     const payment = Payment.of({});
     for (const resource of ['steel', 'titanium', 'heat', 'megacredits'] as const) {
       const value = player.payingAmount(Payment.of({[resource]: 1}), options);
-      if (value <= 0) continue;
+      if (value <= 0) {
+        continue;
+      }
       const remaining = Math.max(0, cost - player.payingAmount(payment, options));
       const stock = resource === 'megacredits' ? player.megaCredits : player[resource];
       const available = Math.max(0, stock - reserve[resource]);
