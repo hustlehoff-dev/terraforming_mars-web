@@ -1,60 +1,53 @@
 <template>
   <div class="start-screen">
-    <div v-i18n class="start-screen-links">
-      <div class="start-screen-header start-screen-link--title">
-        <div class="start-screen-title-top">TERRAFORMING</div>
-        <div class="start-screen-title-bottom">MARS</div>
-      </div>
-      <a class="start-screen-link start-screen-link--new-game" href="new-game" v-i18n>New game</a>
-      <a class="start-screen-link start-screen-link--cards-list" href="cards" target="_blank" v-i18n>Cards list</a>
-      <a class="start-screen-link start-screen-link--board-game" href="https://boardgamegeek.com/boardgame/167791/terraforming-mars" target="_blank" v-i18n>Board game</a>
-      <a class="start-screen-link start-screen-link--chat" :href="DISCORD_INVITE" target="_blank" v-i18n>Join us on Discord</a>
-      <div class="start-screen-header start-screen-link--languages">
-        <LanguageSwitcher />
-        <div class="start-screen-version-cont">
-          <div class="nowrap start-screen-date"><span v-i18n>deployed</span>: {{ raw_settings.builtAt }}</div>
-          <div class="nowrap start-screen-version"><span v-i18n>version</span>: {{ raw_settings.head }}</div>
-        </div>
-      </div>
-    </div>
-    <div class="free-floating-preferences-icon">
-      <LanguageIcon class="corner-language-icon" />
-      <PreferencesIcon />
-    </div>
+    <LobbyNav home />
+    <main class="start-menu">
+      <h1 class="start-title"><span>Terraforming</span>Mars</h1>
+      <a class="lobby-primary" href="new-game">
+        <span v-i18n>New game</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 7 7-7 7m7-14 7 7-7 7" /></svg>
+      </a>
+      <button class="lobby-secondary" type="button" :aria-expanded="joining" @click="toggleJoin">
+        <span v-i18n>Join game</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-8-8v16" /></svg>
+      </button>
+      <form class="start-join" v-if="joining" @submit.prevent="join">
+        <input ref="invite" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"
+          v-model="link" :aria-label="$t('Invite link')" :placeholder="$t('Paste your personal link')" required @input="invalid = false">
+        <button type="submit" class="lobby-primary" v-i18n>Join</button>
+        <p v-if="invalid" role="alert" v-i18n>Use a player or spectator link from this server.</p>
+      </form>
+    </main>
+    <footer class="start-links">
+      <a href="cards" v-i18n>Cards list</a>
+      <a href="https://boardgamegeek.com/boardgame/167791/terraforming-mars" rel="noopener noreferrer" target="_blank" v-i18n>Board game</a>
+      <a :href="DISCORD_INVITE" rel="noopener noreferrer" target="_blank">Discord</a>
+      <span :title="rawSettings.builtAt">{{ rawSettings.head }}</span>
+    </footer>
   </div>
 </template>
-
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import LanguageSwitcher from '@/client/components/LanguageSwitcher.vue';
-import LanguageIcon from '@/client/components/LanguageIcon.vue';
-import PreferencesIcon from '@/client/components/PreferencesIcon.vue';
+import {nextTick, ref} from 'vue';
+import LobbyNav from '@/client/components/common/LobbyNav.vue';
+import {readInvitation} from '@/client/utils/invitation';
+import rawSettings from '@/genfiles/settings.json';
+import {DISCORD_INVITE} from '@/common/constants';
 
-import raw_settings from '@/genfiles/settings.json';
-import * as constants from '@/common/constants';
-
-const previousViewport = ref('');
-
-// Set the viewport width to width=device-width on the start screen so mobile browsers use their actual CSS viewport width.
-// The current global viewport is width=1260, which prevents the home page from using the device width on phones.
-// This is a temporary solution in order to make this edit scoped to the start screen.
-// TODO: Once responsiveness covers the whole project, this code should be removed and the tag in index.html should be updated directly.
-onMounted(() => {
-  const viewport = document.querySelector('meta[name="viewport"]');
-  if (viewport !== null) {
-    previousViewport.value = viewport.getAttribute('content') ?? '';
-    viewport.setAttribute(
-      'content',
-      'width=device-width, initial-scale=1, viewport-fit=cover',
-    );
+const joining = ref(false);
+const link = ref('');
+const invalid = ref(false);
+const invite = ref<HTMLInputElement>();
+async function toggleJoin() {
+  joining.value = !joining.value;
+  await nextTick();
+  invite.value?.focus();
+}
+function join() {
+  const target = readInvitation(link.value);
+  if (target) {
+    window.location.assign(target);
+  } else {
+    invalid.value = true;
   }
-});
-
-onBeforeUnmount(() => {
-  document
-    .querySelector('meta[name="viewport"]')
-    ?.setAttribute('content', previousViewport.value);
-});
-
-const DISCORD_INVITE = constants.DISCORD_INVITE;
+}
 </script>

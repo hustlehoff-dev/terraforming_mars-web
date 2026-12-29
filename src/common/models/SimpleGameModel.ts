@@ -22,4 +22,5 @@ type SimplePlayerModel = {
     name: string;
     /** How long ago the player last had their game page open (ms); missing when never. */
     seenAgoMs?: number;
+    bot?: boolean;
 }

@@ -7,7 +7,7 @@ import {CreateGameModel} from './CreateGameModel';
 export function defaultCreateGameModel(): CreateGameModel {
   return {
     firstIndex: 1,
-    playersCount: 1,
+    playersCount: 2,
     players: [
       {name: '', color: 'red', beginner: false, handicap: 0, first: false},
       {name: '', color: 'green', beginner: false, handicap: 0, first: false},

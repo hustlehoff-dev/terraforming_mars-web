@@ -42,6 +42,7 @@ export class Server {
           color: player.color,
           id: player.id,
           name: player.name,
+          bot: game.gameOptions.testBotColors?.includes(player.color) || undefined,
           seenAgoMs: seen === undefined ? undefined : Math.max(0, Date.now() - seen),
         };
       }),

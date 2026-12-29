@@ -1,46 +1,3 @@
-.game-home-container {
-  padding-top: 32px;
-  padding-bottom: 32px;
-  height: 860px;
-  >h4 {
-    margin-left: 20px;
-  }
-  .turn-order {
-    display: inline-block;
-    width: 40px;
-    text-align: right;
-    white-space: nowrap;
-  }
-  >ul {
-    list-style: none;
-    >li {
-      font-size: @font_size_big;
-      display: flex;
-      flex-flow: row;
-      align-items: center;
-    }
-  }
-  .color-square {
-    display: block;
-    width: 23px;
-    height: 23px;
-    border-radius: 3px;
-    margin: 0px 12px;
-  }
-  .player-name {
-    text-decoration: underline;
-    margin-right: 18px;
-    cursor: pointer;
-  }
-  .copied-notice {
-    margin-left: 12px;
-    font-size: @font_size_normal;
-  }
-  .spacing-setup{
-    padding-bottom: 64px;
-  }
-}
-
 .game-setup-detail-container{
   >ul {
     list-style: none;
@@ -90,79 +47,82 @@
   }
 }
 
-@media only screen and (max-width: 1023px) {
-  
-  .topmost-game-home {
-    min-height: 100dvh;
-
-    .main-container {
-      margin: 0;
-    }
-  }
-
-  .game-home-container {
-
-    padding: 24px;
-
-    h1 {
-      padding: 0px;
-    }
-
-    >h4 {
-      margin-left: 0;
-    }
-
-    .spacing-setup{
-      padding-bottom: 32px;
-    }
-  }
-
-  .game-setup-detail-container {
-    >ul {
-      margin: 0;
-      padding: 0;
-    }
-  }
+@media (max-width: 1023px) {
+  .game-setup-detail-container > ul { margin: 0; padding: 0; }
+}
+@media (max-width: 767px) {
+  .game-setup-detail-container > ul > li,
+  .game-setup-detail-container .setup-item { font-size: 17px; }
 }
 
-@media only screen and (max-width: 767px) {
-  .topmost-game-home {
-    .notice {
-      position: static;
-      padding: 16px;
-      text-align: center;
-    }
+.game-room {
+  max-width: 760px;
+  margin: clamp(24px, 7vh, 85px) auto 0;
+  .lobby-note { color: #e4e6e9; margin: 10px 0 24px; }
+  .game-room__content > span { display: block; color: var(--lobby-muted); margin: 0 0 12px; font-size: 14px; }
+  .game-setup-detail-container > ul {
+    margin: 8px 0 0;
+    padding: 0;
+    > li { font-size: 15px; flex-wrap: wrap; gap: 5px; }
   }
-
-  .game-home-container {
-    h1 {
-      font-size: 28px;
-      line-height: 1.15;
-      padding: 0px;
-    }
-
-    >h4 {
-      font-size: 16px;
-      line-height: 1.4;
-    }
-
-    >ul >li {
-      font-size: 18px;
-    }
-    
-    .spacing-setup{
-      padding-bottom: 32px;
-    }
+}
+.game-room__content {
+  padding: 24px 28px 8px;
+  background: linear-gradient(120deg, #0f1c29f7, #091019f5);
+  border: 1px solid var(--lobby-edge);
+  border-radius: 12px;
+}
+.game-room__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  color: var(--lobby-muted);
+  font-size: 15px;
+  b { color: var(--lobby-gold); margin-left: 6px; }
+}
+.invite-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 35px minmax(0, 1fr) 155px 120px;
+  gap: 14px;
+  border-top: 1px solid var(--lobby-edge);
+  padding-block: 16px;
+  strong { display: block; font-size: 18px; overflow-wrap: anywhere; }
+  small {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--lobby-muted);
+    font-size: 14px;
+    &::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   }
-
-  .game-setup-detail-container {
-    >ul >li {
-      font-size: 17px;
-    }
-
-    .setup-item {
-      font-size: 17px;
-    }
+  .is-online { color: #8be1b8; }
+  .is-copied { color: #8be1b8 !important; }
+  .invite-copy { font-size: 15px; padding-inline: 8px; }
+  .invite-manual {
+    grid-column: 1/-1;
+    color: var(--lobby-gold);
+    input { display: block; width: 100%; margin-top: 5px; }
   }
-
+}
+.invite-row--watch {
+  color: var(--lobby-muted);
+  > svg { justify-self: center; width: 26px; height: 26px; }
+}
+@media (max-width: 640px) {
+  .game-room { margin-top: 24px; }
+  .game-room__content { padding: 18px 14px 6px; }
+  .invite-row {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(96px, .75fr);
+    gap: 10px;
+    padding-block: 12px;
+    .invite-copy { grid-column: 1/3; }
+    .lobby-secondary, .lobby-primary { font-size: 15px; padding: 6px; }
+    strong { font-size: 17px; }
+    small { font-size: 13px; }
+  }
+  .invite-row__identity, .invite-row--watch > strong { grid-column: span 2; }
 }
