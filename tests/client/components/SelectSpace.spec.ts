@@ -43,7 +43,9 @@ describe('SelectSpace', () => {
     const wrapper = shallowMount(SelectSpace, {
       global: {...globalConfig.global, provide: {[mapPlacementKey]: {input, register: (selection: SelectSpaceModel) => {
         input.value = selection;
-        return () => { input.value = undefined; };
+        return () => {
+          input.value = undefined;
+        };
       }}}},
       props: {
         playerView: {} as PlayerViewModel,
